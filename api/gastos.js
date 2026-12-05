@@ -1,5 +1,6 @@
 // api/gastos.js — Proxy seguro para CRUD da tabela `gastos` no Supabase
 // Exige token de usuário autenticado (Authorization: Bearer <access_token>).
+// Suporta o campo `tipo` (Pessoal, Profissional ou personalizado).
 
 function getHeaders(apiKey, userToken = null, extra = {}) {
   const headers = {
@@ -55,7 +56,7 @@ export default async function handler(req, res) {
     const baseUrl = `${SUPABASE_URL}/rest/v1/gastos`;
     const dbHeaders = getHeaders(SUPABASE_KEY);
 
-    // GET /api/gastos — Lista todos os gastos ordenados por data
+    // GET /api/gastos — Lista todos os gastos ordenados por data (inclui `tipo`)
     if (req.method === 'GET') {
       const response = await fetch(`${baseUrl}?select=*&order=data.desc,id.desc`, {
         method: 'GET',
@@ -65,7 +66,7 @@ export default async function handler(req, res) {
       return res.status(response.status).json(data);
     }
 
-    // POST /api/gastos — Cria um ou mais gastos
+    // POST /api/gastos — Cria um ou mais gastos (com suporte ao campo `tipo`)
     if (req.method === 'POST') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
       const sanitize = (item) => {
@@ -73,6 +74,7 @@ export default async function handler(req, res) {
           estabelecimento: item.estabelecimento,
           valor: Number(item.valor),
           categoria: item.categoria || 'Outros',
+          tipo: (item.tipo || 'Pessoal').toString().trim() || 'Pessoal',
           data: item.data || new Date().toISOString().split('T')[0],
           origem: item.origem || 'Manual',
           observacao: item.observacao || '',
@@ -91,7 +93,7 @@ export default async function handler(req, res) {
       return res.status(response.status).json(Array.isArray(body) ? data : (data[0] || data));
     }
 
-    // PUT ou PATCH /api/gastos?id=123 — Atualiza um gasto existente
+    // PUT ou PATCH /api/gastos?id=123 — Atualiza um gasto existente (incluindo `tipo`)
     if (req.method === 'PUT' || req.method === 'PATCH') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
       const id = req.query.id || body.id;
@@ -103,6 +105,7 @@ export default async function handler(req, res) {
       if (body.estabelecimento !== undefined) updateFields.estabelecimento = body.estabelecimento;
       if (body.valor !== undefined) updateFields.valor = Number(body.valor);
       if (body.categoria !== undefined) updateFields.categoria = body.categoria;
+      if (body.tipo !== undefined) updateFields.tipo = (body.tipo || 'Pessoal').toString().trim() || 'Pessoal';
       if (body.data !== undefined) updateFields.data = body.data;
       if (body.origem !== undefined) updateFields.origem = body.origem;
       if (body.observacao !== undefined) updateFields.observacao = body.observacao;
