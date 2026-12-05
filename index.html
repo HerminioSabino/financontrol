@@ -43,20 +43,35 @@
             animation: voicePulse 1.4s ease-out infinite;
             z-index: -1;
         }
-        /* Oculta scrollbar horizontal em barras de chips */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Margem de segurança inferior para barras de gestos/botões do Android na vertical */
-        .mobile-nav-safe {
-            padding-top: 8px;
-            padding-bottom: calc(28px + env(safe-area-inset-bottom, 12px));
+        /* Margens de segurança para barras de gestos/botões do Android na vertical */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid #e2e8f0;
+            padding: 8px 8px calc(28px + env(safe-area-inset-bottom, 12px));
+            z-index: 40;
+            box-shadow: 0 -6px 20px -4px rgba(15, 23, 42, 0.08);
         }
-        .main-bottom-clearance {
-            padding-bottom: calc(116px + env(safe-area-inset-bottom, 16px));
+        .main-content {
+            padding-bottom: calc(112px + env(safe-area-inset-bottom, 16px));
         }
-        .toast-bottom-clearance {
-            bottom: calc(108px + env(safe-area-inset-bottom, 16px));
+        #toast-container {
+            position: fixed;
+            bottom: calc(96px + env(safe-area-inset-bottom, 24px));
+            right: 16px;
+            left: 16px;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
         }
     </style>
 </head>
@@ -65,7 +80,6 @@
     <!-- ==================== TELA DE LOGIN (AUTH) ==================== -->
     <div id="authScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 p-4">
         <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200/20">
-            <!-- Topo Esmeralda -->
             <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-8 text-center text-white">
                 <div class="w-14 h-14 mx-auto rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center shadow-inner mb-3">
                     <i data-lucide="wallet" class="w-7 h-7 text-white"></i>
@@ -74,9 +88,7 @@
                 <p class="text-xs text-emerald-100 mt-1">Controle de Gastos Pessoais &amp; Profissionais • Nuvem Segura</p>
             </div>
 
-            <!-- Corpo do Login -->
             <div class="p-6 space-y-5">
-                <!-- Abas Entrar / Criar Conta -->
                 <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
                     <button type="button" id="tabLogin" class="py-2 text-sm font-semibold rounded-lg bg-white text-emerald-700 shadow-sm transition-all">
                         Entrar
@@ -103,7 +115,6 @@
                         </div>
                     </div>
 
-                    <!-- Caixa de Erro / Aviso -->
                     <div id="authMessage" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
 
                     <button id="btnAuthSubmit" type="submit" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm rounded-xl shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all">
@@ -132,7 +143,7 @@
     </div>
 
     <!-- ==================== APLICATIVO PRINCIPAL ==================== -->
-    <div id="appShell" class="hidden flex-1 flex flex-col main-bottom-clearance md:pb-6">
+    <div id="appShell" class="hidden flex-1 flex flex-col main-content md:pb-6">
 
         <!-- Cabeçalho Superior -->
         <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
@@ -163,6 +174,10 @@
                         <i data-lucide="scan-line" class="w-4 h-4 text-emerald-600"></i>
                         <span>Nota Fiscal</span>
                     </button>
+                    <button id="btnHeaderCategories" type="button" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                        <i data-lucide="folder-plus" class="w-4 h-4 text-emerald-600"></i>
+                        <span>Categorias</span>
+                    </button>
                     <button id="btnHeaderExport" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
                         <i data-lucide="download" class="w-4 h-4 text-slate-600"></i>
                         <span>Exportar</span>
@@ -184,7 +199,7 @@
         <!-- Conteúdo Principal -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
 
-            <!-- Barra de Filtros Globais (Período + Categoria + Tipo de Gasto) -->
+            <!-- Barra de Filtros Globais (Período + Tipo + Categoria + Gerenciadores) -->
             <section class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <!-- Período -->
@@ -195,8 +210,8 @@
                         <button type="button" data-period="month" class="period-btn flex-1 sm:flex-none px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap transition-all">Este Mês</button>
                     </div>
 
-                    <!-- Filtros de Tipo e Categoria -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 flex-1 lg:max-w-2xl">
+                    <!-- Filtros de Tipo, Categoria e Gerenciadores -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 flex-1 lg:max-w-3xl">
                         <!-- Filtro Tipo de Gasto -->
                         <div class="relative">
                             <select id="filterType" class="w-full appearance-none bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-xl pl-3 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -213,12 +228,27 @@
                             <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                         </div>
 
+                        <!-- Gerenciar Categorias -->
+                        <button id="btnManageCategories" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 rounded-xl transition-colors">
+                            <i data-lucide="folder-plus" class="w-4 h-4"></i>
+                            <span>Categorias</span>
+                        </button>
+
                         <!-- Gerenciar Tipos -->
-                        <button id="btnManageTypes" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 rounded-xl transition-colors">
-                            <i data-lucide="tags" class="w-4 h-4"></i>
-                            <span>Gerenciar Tipos</span>
+                        <button id="btnManageTypes" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200/70 rounded-xl transition-colors">
+                            <i data-lucide="tags" class="w-4 h-4 text-emerald-600"></i>
+                            <span>Tipos</span>
                         </button>
                     </div>
+                </div>
+
+                <!-- Chips Rápidos de Categoria (Filtro + Acesso rápido a Nova Categoria) -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-slate-100">
+                    <div id="categoryFilterChips" class="flex items-center gap-1.5"></div>
+                    <button id="btnQuickChipAddCategory" type="button" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-dashed border-emerald-300 transition-colors">
+                        <i data-lucide="plus" class="w-3 h-3"></i>
+                        <span>Nova Categoria</span>
+                    </button>
                 </div>
             </section>
 
@@ -278,9 +308,7 @@
                     </div>
                     <span id="typeBreakdownTotal" class="text-xs font-semibold text-slate-500"></span>
                 </div>
-                <!-- Barra de progresso segmentada -->
                 <div id="typeProgressBar" class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex"></div>
-                <!-- Legenda com valores e percentuais -->
                 <div id="typeBreakdownLegend" class="flex flex-wrap gap-2.5 pt-1"></div>
             </section>
 
@@ -289,7 +317,7 @@
                 <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
                     <div class="mb-3">
                         <h3 class="text-base font-bold text-slate-900">Gastos por Categoria</h3>
-                        <p class="text-xs text-slate-500">Participação percentual</p>
+                        <p class="text-xs text-slate-500">Participação percentual (padrão + personalizadas)</p>
                     </div>
                     <div class="relative flex-1 min-h-[240px] flex items-center justify-center">
                         <canvas id="categoryChart"></canvas>
@@ -331,7 +359,7 @@
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                         <div class="relative">
                             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input id="searchInput" type="text" placeholder="Buscar estabelecimento, tipo ou obs..." class="w-full sm:w-64 pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                            <input id="searchInput" type="text" placeholder="Buscar estabelecimento, categoria ou obs..." class="w-full sm:w-64 pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
                         </div>
                         <select id="sortSelect" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             <option value="date_desc">Mais recentes</option>
@@ -372,8 +400,8 @@
             </section>
         </main>
 
-        <!-- Barra de Navegação Inferior Fixa (Mobile / APK) com folga segura para barras do sistema Android -->
-        <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-2 mobile-nav-safe flex items-center justify-around shadow-[0_-4px_12px_rgba(15,23,42,0.08)]">
+        <!-- Barra de Navegação Inferior Fixa (Mobile / APK) -->
+        <nav class="md:hidden bottom-nav flex items-center justify-around">
             <button id="navMobileHome" type="button" class="flex flex-col items-center gap-0.5 px-3 py-1.5 text-emerald-600">
                 <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
                 <span class="text-[10px] font-semibold">Início</span>
@@ -412,7 +440,7 @@
                 <input type="hidden" id="expenseId">
                 <input type="hidden" id="expenseOrigin" value="Manual">
 
-                <!-- Seleção de Tipo de Gasto (Tags / Chips) -->
+                <!-- Seleção de Tipo de Gasto -->
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="text-xs font-bold text-slate-600 uppercase tracking-wider">Tipo de Gasto *</label>
@@ -424,7 +452,6 @@
 
                     <div id="formTypeChips" class="flex flex-wrap gap-2"></div>
 
-                    <!-- Input rápido para novo tipo personalizado -->
                     <div id="quickAddTypeBox" class="hidden mt-2.5 flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
                         <input id="quickNewTypeInput" type="text" maxlength="24" placeholder="Ex: Família, Empresa, Viagem..." class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
                         <button type="button" id="btnSaveQuickType" class="px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg">Adicionar</button>
@@ -447,9 +474,28 @@
                     </div>
                 </div>
 
+                <!-- Categoria + Adição Rápida Inline -->
                 <div>
-                    <label for="expenseCategory" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Categoria *</label>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="expenseCategory" class="text-xs font-bold text-slate-600 uppercase tracking-wider">Categoria *</label>
+                        <button type="button" id="btnToggleQuickAddCategory" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 inline-flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Nova Categoria</span>
+                        </button>
+                    </div>
                     <select id="expenseCategory" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"></select>
+
+                    <!-- Caixa Inline para Criar Categoria na Hora -->
+                    <div id="quickAddCategoryBox" class="hidden mt-2.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                        <div class="flex items-center gap-2">
+                            <input id="quickNewCategoryInput" type="text" maxlength="28" placeholder="Nome da nova categoria (ex: Pets, Academia...)" class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <input id="quickNewCategoryColor" type="color" value="#059669" title="Cor da categoria" class="w-8 h-8 rounded-lg border border-slate-200 cursor-pointer bg-white p-0.5">
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" id="btnCancelQuickCategory" class="px-2.5 py-1 text-xs font-medium text-slate-500 hover:text-slate-700">Cancelar</button>
+                            <button type="button" id="btnSaveQuickCategory" class="px-3 py-1 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg">Criar e Selecionar</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div>
@@ -462,6 +508,49 @@
                     <button id="btnSaveExpense" type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm">Salvar Gasto</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal: Gerenciar Categorias (Criar, Renomear, Remover, Cor) -->
+    <div id="categoriesModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Gerenciar Categorias</h3>
+                    <p class="text-xs text-slate-500">Adicione novas categorias com cor personalizada, renomeie ou remova</p>
+                </div>
+                <button type="button" class="close-modal p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="addCategoryForm" class="p-4 bg-slate-50 border-b border-slate-100 space-y-2.5">
+                <div class="flex items-center gap-2">
+                    <input id="newCategoryNameInput" type="text" required maxlength="28" placeholder="Ex: Pets, Academia, Freelance, Impostos..." class="flex-1 px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input id="newCategoryColorInput" type="color" value="#10b981" title="Escolher cor" class="w-10 h-10 rounded-xl border border-slate-200 cursor-pointer bg-white p-1">
+                    <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shrink-0">Adicionar</button>
+                </div>
+                <!-- Paleta rápida de cores -->
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400 mr-1">Cores:</span>
+                    <button type="button" data-catcolor="#10b981" class="cat-color-preset w-5 h-5 rounded-full bg-emerald-500 ring-offset-1 hover:scale-110 transition-transform"></button>
+                    <button type="button" data-catcolor="#0ea5e9" class="cat-color-preset w-5 h-5 rounded-full bg-sky-500 ring-offset-1 hover:scale-110 transition-transform"></button>
+                    <button type="button" data-catcolor="#8b5cf6" class="cat-color-preset w-5 h-5 rounded-full bg-violet-500 ring-offset-1 hover:scale-110 transition-transform"></button>
+                    <button type="button" data-catcolor="#f59e0b" class="cat-color-preset w-5 h-5 rounded-full bg-amber-500 ring-offset-1 hover:scale-110 transition-transform"></button>
+                    <button type="button" data-catcolor="#ec4899" class="cat-color-preset w-5 h-5 rounded-full bg-pink-500 ring-offset-1 hover:scale-110 transition-transform"></button>
+                    <button type="button" data-catcolor="#ef4444" class="cat-color-preset w-5 h-5 rounded-full bg-red-500 ring-offset-1 hover:scale-110 transition-transform"></button>
+                    <button type="button" data-catcolor="#14b8a6" class="cat-color-preset w-5 h-5 rounded-full bg-teal-500 ring-offset-1 hover:scale-110 transition-transform"></button>
+                </div>
+            </form>
+
+            <!-- Barra de Renomear Categoria Selecionada -->
+            <div id="renameCategoryBox" class="hidden px-4 py-3 bg-emerald-50/70 border-b border-emerald-100 flex items-center gap-2">
+                <input id="renameCategoryInput" type="text" maxlength="28" class="flex-1 px-3 py-1.5 text-xs sm:text-sm bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <button id="btnConfirmRenameCategory" type="button" class="px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl">Salvar Nome</button>
+                <button id="btnCancelRenameCategory" type="button" class="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-white rounded-xl">Cancelar</button>
+            </div>
+
+            <div id="categoriesManagerList" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
         </div>
     </div>
 
@@ -528,13 +617,11 @@
                     </button>
                 </div>
 
-                <!-- Seleção de Tipo no Modal de Voz -->
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tipo Detectado / Selecionado</label>
                     <div id="voiceTypeChips" class="flex flex-wrap gap-2"></div>
                 </div>
 
-                <!-- Preview Extraído -->
                 <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
                     <div><span class="text-slate-400 block">Estabelecimento</span><strong id="vpEst" class="text-slate-800">—</strong></div>
                     <div><span class="text-slate-400 block">Valor</span><strong id="vpVal" class="text-emerald-600">—</strong></div>
@@ -569,7 +656,6 @@
             </div>
 
             <div class="p-5 overflow-y-auto space-y-4">
-                <!-- Upload / Câmera -->
                 <label class="block border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-5 text-center cursor-pointer bg-slate-50 transition-colors">
                     <input id="receiptFileInput" type="file" accept="image/*" capture="environment" class="hidden">
                     <i data-lucide="camera" class="w-7 h-7 text-emerald-600 mx-auto mb-2"></i>
@@ -577,7 +663,6 @@
                     <p class="text-xs text-slate-400 mt-0.5">JPG, PNG ou WebP • Toque na imagem para ampliar</p>
                 </label>
 
-                <!-- Preview da imagem (clicável para Lightbox) -->
                 <div id="receiptPreviewBox" class="hidden relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900 cursor-zoom-in group" title="Clique para ampliar">
                     <img id="receiptPreviewImg" alt="Preview Nota Fiscal" class="w-full max-h-44 object-contain mx-auto">
                     <span class="absolute bottom-2 right-2 bg-slate-900/75 text-white text-[10px] font-semibold px-2 py-1 rounded-lg flex items-center gap-1">
@@ -585,7 +670,6 @@
                     </span>
                 </div>
 
-                <!-- 3 Notas de Exemplo -->
                 <div>
                     <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ou teste com uma nota de exemplo:</p>
                     <div class="grid grid-cols-3 gap-2">
@@ -595,7 +679,6 @@
                     </div>
                 </div>
 
-                <!-- Chave Gemini Opcional -->
                 <details class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-xs">
                     <summary class="font-semibold text-slate-600 cursor-pointer">Configurar Chave Gemini Vision (opcional para OCR real)</summary>
                     <div class="mt-2 flex gap-2">
@@ -604,7 +687,6 @@
                     </div>
                 </details>
 
-                <!-- Campos Extraídos Editáveis -->
                 <div id="receiptExtractedFields" class="space-y-3 pt-1">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tipo de Gasto</label>
@@ -729,31 +811,31 @@
     </div>
 
     <!-- Container de Toasts -->
-    <div id="toastContainer" class="fixed toast-bottom-clearance md:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container"></div>
 
     <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
     <script>
         /**
          * FinanControl — Versão Segura (Proxy Vercel /api/auth e /api/gastos)
-         * Com suporte completo a Tipo de Gasto (Pessoal, Profissional e tipos personalizados).
+         * Suporte a Tipo de Gasto e Gerenciamento Completo de Categorias Personalizadas.
          */
 
         const STORAGE_KEYS = {
             SESSION: 'financontrol_session_v3',
             DEMO_EXPENSES: 'financontrol_demo_expenses_v3',
             CUSTOM_TYPES: 'financontrol_custom_types_v1',
+            CUSTOM_CATEGORIES: 'financontrol_custom_categories_v1',
             GEMINI_KEY: 'financontrol_gemini_key_v1'
         };
 
-        const CATEGORIES = [
+        const DEFAULT_CATEGORIES = [
             { name: 'Alimentação', color: '#10b981' },
             { name: 'Transporte', color: '#0ea5e9' },
             { name: 'Moradia', color: '#f59e0b' },
             { name: 'Saúde', color: '#ef4444' },
             { name: 'Lazer', color: '#ec4899' },
             { name: 'Educação', color: '#06b6d4' },
-            { name: 'Compras', color: '#8b5cf6' },
-            { name: 'Serviços', color: '#6366f1' },
+            { name: 'Assinaturas', color: '#8b5cf6' },
             { name: 'Outros', color: '#64748b' }
         ];
 
@@ -769,12 +851,16 @@
             { bg: '#fdf4ff', text: '#a21caf', border: '#f5d0fe', bar: '#d946ef' }
         ];
 
+        const FALLBACK_COLORS = ['#059669', '#0284c7', '#7c3aed', '#d97706', '#db2777', '#dc2626', '#0d9488', '#4f46e5'];
+
         const state = {
             authMode: 'login',
             isDemo: false,
             session: null,
             expenses: [],
             customTypes: [],
+            customCategories: [], // [{ name, color }]
+            renamingCategoryName: null,
             selectedFormType: 'Pessoal',
             selectedVoiceType: 'Pessoal',
             selectedReceiptType: 'Pessoal',
@@ -815,6 +901,43 @@
             return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         }
 
+        function isDefaultCategory(name) {
+            return DEFAULT_CATEGORIES.some(c => c.name.toLowerCase() === String(name || '').toLowerCase());
+        }
+
+        function getAllCategories() {
+            const map = new Map();
+            DEFAULT_CATEGORIES.forEach(c => map.set(c.name.toLowerCase(), { ...c, isDefault: true }));
+            state.customCategories.forEach((c, idx) => {
+                if (!c || !c.name) return;
+                const key = c.name.toLowerCase();
+                if (!map.has(key)) {
+                    map.set(key, {
+                        name: c.name,
+                        color: c.color || FALLBACK_COLORS[idx % FALLBACK_COLORS.length],
+                        isDefault: false
+                    });
+                }
+            });
+            // Garante que categorias presentes em gastos existentes não sejam perdidas
+            state.expenses.forEach((e, idx) => {
+                const cat = (e.categoria || '').trim();
+                if (cat && !map.has(cat.toLowerCase())) {
+                    map.set(cat.toLowerCase(), {
+                        name: cat,
+                        color: FALLBACK_COLORS[idx % FALLBACK_COLORS.length],
+                        isDefault: false
+                    });
+                }
+            });
+            return Array.from(map.values());
+        }
+
+        function getCategoryColor(catName) {
+            const found = getAllCategories().find(c => c.name.toLowerCase() === String(catName || '').toLowerCase());
+            return found ? found.color : '#64748b';
+        }
+
         function getAllTypes() {
             const extras = state.customTypes.filter(t => !DEFAULT_TYPES.some(d => d.toLowerCase() === t.toLowerCase()));
             return [...DEFAULT_TYPES, ...extras];
@@ -827,13 +950,8 @@
             return TYPE_COLOR_PALETTE[idx % TYPE_COLOR_PALETTE.length];
         }
 
-        function getCategoryColor(catName) {
-            const found = CATEGORIES.find(c => c.name.toLowerCase() === String(catName || '').toLowerCase());
-            return found ? found.color : '#64748b';
-        }
-
         function showToast(msg, type = 'success') {
-            const box = document.getElementById('toastContainer');
+            const box = document.getElementById('toast-container');
             const el = document.createElement('div');
             el.className = `${type === 'error' ? 'bg-rose-600' : 'bg-slate-900'} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300 translate-y-2 opacity-0`;
             el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(msg)}</span>`;
@@ -851,6 +969,232 @@
             document.getElementById('confirmMessage').textContent = message;
             state.confirmCb = cb;
             document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        // ==================== CATEGORIAS PERSONALIZADAS ====================
+
+        function loadCustomCategories() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_CATEGORIES);
+                const parsed = raw ? JSON.parse(raw) : [];
+                state.customCategories = Array.isArray(parsed)
+                    ? parsed.map((item, i) => typeof item === 'string'
+                        ? { name: item, color: FALLBACK_COLORS[i % FALLBACK_COLORS.length] }
+                        : { name: String(item.name || '').trim(), color: item.color || FALLBACK_COLORS[i % FALLBACK_COLORS.length] }
+                    ).filter(c => c.name)
+                    : [];
+            } catch {
+                state.customCategories = [];
+            }
+        }
+
+        function saveCustomCategories() {
+            localStorage.setItem(STORAGE_KEYS.CUSTOM_CATEGORIES, JSON.stringify(state.customCategories));
+        }
+
+        function addCustomCategory(name, color = '#10b981') {
+            const cleanName = String(name || '').trim();
+            if (!cleanName) return null;
+
+            const existing = getAllCategories().find(c => c.name.toLowerCase() === cleanName.toLowerCase());
+            if (existing) {
+                showToast(`A categoria "${existing.name}" já existe.`, 'error');
+                return existing.name;
+            }
+
+            const newCat = { name: cleanName, color: color || '#10b981' };
+            state.customCategories.push(newCat);
+            saveCustomCategories();
+            populateAllSelects();
+            renderCategoryFilterChips();
+            renderCategoriesManager();
+            renderAll();
+            showToast(`Categoria "${cleanName}" criada!`);
+            return cleanName;
+        }
+
+        function updateCategoryColor(name, newColor) {
+            if (isDefaultCategory(name)) {
+                const def = DEFAULT_CATEGORIES.find(c => c.name === name);
+                if (def) def.color = newColor;
+            } else {
+                const item = state.customCategories.find(c => c.name.toLowerCase() === String(name).toLowerCase());
+                if (item) {
+                    item.color = newColor;
+                    saveCustomCategories();
+                }
+            }
+            renderCategoriesManager();
+            renderCategoryFilterChips();
+            renderAll();
+        }
+
+        async function renameCustomCategory(oldName, newNameRaw) {
+            const newName = String(newNameRaw || '').trim();
+            if (!newName || newName.toLowerCase() === oldName.toLowerCase()) return;
+
+            const conflict = getAllCategories().some(c => c.name.toLowerCase() === newName.toLowerCase());
+            if (conflict) {
+                showToast(`Já existe uma categoria chamada "${newName}".`, 'error');
+                return;
+            }
+
+            const item = state.customCategories.find(c => c.name.toLowerCase() === oldName.toLowerCase());
+            if (!item) {
+                showToast('Apenas categorias personalizadas podem ser renomeadas.', 'error');
+                return;
+            }
+
+            item.name = newName;
+            saveCustomCategories();
+
+            // Atualiza lançamentos locais/demo e tenta atualizar na nuvem se autenticado
+            const affected = state.expenses.filter(e => (e.categoria || '').toLowerCase() === oldName.toLowerCase());
+            affected.forEach(e => { e.categoria = newName; });
+
+            if (state.isDemo) {
+                saveDemoExpenses();
+            } else if (affected.length > 0 && state.session?.access_token) {
+                for (const exp of affected) {
+                    try {
+                        await apiFetch(`/api/gastos?id=${encodeURIComponent(exp.id)}`, {
+                            method: 'PATCH',
+                            body: JSON.stringify({ categoria: newName })
+                        });
+                    } catch { /* ignora erro individual */ }
+                }
+            }
+
+            if (state.filters.category.toLowerCase() === oldName.toLowerCase()) {
+                state.filters.category = newName;
+            }
+
+            state.renamingCategoryName = null;
+            document.getElementById('renameCategoryBox').classList.add('hidden');
+            populateAllSelects();
+            renderCategoryFilterChips();
+            renderCategoriesManager();
+            renderAll();
+            showToast(`Categoria renomeada para "${newName}"!`);
+        }
+
+        async function removeCustomCategory(name) {
+            if (isDefaultCategory(name)) {
+                showToast('Categorias padrão não podem ser excluídas.', 'error');
+                return;
+            }
+
+            state.customCategories = state.customCategories.filter(c => c.name.toLowerCase() !== String(name).toLowerCase());
+            saveCustomCategories();
+
+            // Reatribui gastos dessa categoria para "Outros"
+            const affected = state.expenses.filter(e => (e.categoria || '').toLowerCase() === String(name).toLowerCase());
+            affected.forEach(e => { e.categoria = 'Outros'; });
+
+            if (state.isDemo) {
+                saveDemoExpenses();
+            } else if (affected.length > 0 && state.session?.access_token) {
+                for (const exp of affected) {
+                    try {
+                        await apiFetch(`/api/gastos?id=${encodeURIComponent(exp.id)}`, {
+                            method: 'PATCH',
+                            body: JSON.stringify({ categoria: 'Outros' })
+                        });
+                    } catch { /* ignora erro individual */ }
+                }
+            }
+
+            if (state.filters.category.toLowerCase() === String(name).toLowerCase()) {
+                state.filters.category = 'all';
+            }
+
+            populateAllSelects();
+            renderCategoryFilterChips();
+            renderCategoriesManager();
+            renderAll();
+            showToast(`Categoria "${name}" removida${affected.length ? ` (${affected.length} gasto(s) movidos para Outros)` : ''}.`);
+        }
+
+        function renderCategoriesManager() {
+            const list = document.getElementById('categoriesManagerList');
+            const cats = getAllCategories();
+
+            list.innerHTML = cats.map(c => {
+                const count = state.expenses.filter(e => (e.categoria || 'Outros').toLowerCase() === c.name.toLowerCase()).length;
+                return `
+                    <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-100 hover:bg-slate-50">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <input type="color" value="${escapeHtml(c.color)}" data-catcolor-edit="${escapeHtml(c.name)}" title="Alterar cor" class="w-6 h-6 rounded-md border border-slate-200 cursor-pointer bg-transparent shrink-0">
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(c.name)}</p>
+                                <p class="text-[11px] text-slate-400">${count} ${count === 1 ? 'gasto' : 'gastos'}${c.isDefault ? ' • Padrão' : ' • Personalizada'}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            ${!c.isDefault ? `
+                                <button type="button" data-renamecat="${escapeHtml(c.name)}" class="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg" title="Renomear">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" data-delcat="${escapeHtml(c.name)}" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="Excluir">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            ` : '<span class="text-[11px] font-medium text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">Padrão</span>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            list.querySelectorAll('input[data-catcolor-edit]').forEach(inp => {
+                inp.addEventListener('change', (e) => updateCategoryColor(e.target.dataset.catcolorEdit, e.target.value));
+            });
+
+            list.querySelectorAll('button[data-renamecat]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.renamecat;
+                    state.renamingCategoryName = target;
+                    document.getElementById('renameCategoryInput').value = target;
+                    document.getElementById('renameCategoryBox').classList.remove('hidden');
+                    document.getElementById('renameCategoryInput').focus();
+                });
+            });
+
+            list.querySelectorAll('button[data-delcat]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.delcat;
+                    openConfirm('Excluir categoria', `Remover a categoria "${target}"? Gastos vinculados passarão para "Outros".`, () => removeCustomCategory(target));
+                });
+            });
+
+            lucide.createIcons();
+        }
+
+        function renderCategoryFilterChips() {
+            const container = document.getElementById('categoryFilterChips');
+            if (!container) return;
+            const cats = getAllCategories();
+
+            container.innerHTML = cats.map(c => {
+                const active = state.filters.category.toLowerCase() === c.name.toLowerCase();
+                return `
+                    <button type="button" data-filtercat="${escapeHtml(c.name)}"
+                        class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all ${active
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                        <span class="w-2 h-2 rounded-full" style="background-color:${c.color}"></span>
+                        ${escapeHtml(c.name)}
+                    </button>
+                `;
+            }).join('');
+
+            container.querySelectorAll('button[data-filtercat]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = btn.dataset.filtercat;
+                    state.filters.category = state.filters.category.toLowerCase() === val.toLowerCase() ? 'all' : val;
+                    document.getElementById('filterCategory').value = state.filters.category;
+                    renderCategoryFilterChips();
+                    renderAll();
+                });
+            });
         }
 
         // ==================== TIPOS PERSONALIZADOS ====================
@@ -1012,7 +1356,7 @@
                 } else {
                     showAuthMessage('Conta criada! Verifique seu e-mail ou faça login na aba Entrar.', false);
                 }
-            } catch (err) {
+            } catch {
                 showAuthMessage('Não foi possível conectar ao servidor /api/auth. Verifique sua internet ou teste o Modo Demonstração Offline.');
             } finally {
                 btn.disabled = false;
@@ -1041,6 +1385,7 @@
             }
 
             populateAllSelects();
+            renderCategoryFilterChips();
             renderAll();
         }
 
@@ -1052,7 +1397,7 @@
                 { id: 'demo_2', estabelecimento: 'Uber Reunião Cliente', valor: 42.90, categoria: 'Transporte', tipo: 'Profissional', data: getRelDate(0), origem: 'Voz', observacao: 'Deslocamento escritório' },
                 { id: 'demo_3', estabelecimento: 'Almoço Executivo', valor: 68.00, categoria: 'Alimentação', tipo: 'Profissional', data: getRelDate(-1), origem: 'Nota Fiscal', observacao: 'Reunião comercial' },
                 { id: 'demo_4', estabelecimento: 'Posto Ipiranga', valor: 185.00, categoria: 'Transporte', tipo: 'Pessoal', data: getRelDate(-2), origem: 'Manual', observacao: 'Gasolina' },
-                { id: 'demo_5', estabelecimento: 'Software Adobe / Cloud', valor: 129.90, categoria: 'Serviços', tipo: 'Profissional', data: getRelDate(-3), origem: 'Manual', observacao: 'Assinatura mensal' },
+                { id: 'demo_5', estabelecimento: 'Software Adobe / Cloud', valor: 129.90, categoria: 'Assinaturas', tipo: 'Profissional', data: getRelDate(-3), origem: 'Manual', observacao: 'Assinatura mensal' },
                 { id: 'demo_6', estabelecimento: 'Farmácia Pague Menos', valor: 74.20, categoria: 'Saúde', tipo: 'Pessoal', data: getRelDate(-5), origem: 'Manual', observacao: 'Vitaminas' }
             ];
         }
@@ -1100,14 +1445,21 @@
                     categoria: item.categoria || 'Outros',
                     origem: item.origem || 'Manual'
                 }));
-                let addedNewType = false;
-                state.expenses.forEach(e => {
+
+                let changedTypes = false;
+                let changedCats = false;
+                state.expenses.forEach((e, idx) => {
                     if (e.tipo && !getAllTypes().some(t => t.toLowerCase() === e.tipo.toLowerCase())) {
                         state.customTypes.push(e.tipo);
-                        addedNewType = true;
+                        changedTypes = true;
+                    }
+                    if (e.categoria && !getAllCategories().some(c => c.name.toLowerCase() === e.categoria.toLowerCase())) {
+                        state.customCategories.push({ name: e.categoria, color: FALLBACK_COLORS[idx % FALLBACK_COLORS.length] });
+                        changedCats = true;
                     }
                 });
-                if (addedNewType) saveCustomTypes();
+                if (changedTypes) saveCustomTypes();
+                if (changedCats) saveCustomCategories();
             } catch (err) {
                 console.error(err);
                 showToast('Erro ao carregar gastos da nuvem.', 'error');
@@ -1133,6 +1485,7 @@
                     state.expenses.unshift({ id: `demo_${Date.now()}`, ...cleanPayload });
                 }
                 saveDemoExpenses();
+                renderCategoryFilterChips();
                 renderAll();
                 showToast(editId ? 'Gasto atualizado!' : 'Gasto salvo (Modo Demo)!');
                 return true;
@@ -1144,15 +1497,16 @@
                 const res = await apiFetch(url, { method, body: JSON.stringify(cleanPayload) });
                 if (!res.ok) {
                     const errData = await res.json().catch(() => ({}));
-                    console.error('Erro /api/gastos:', errData);
                     showToast(errData.message || errData.error || 'Erro ao salvar gasto.', 'error');
                     return false;
                 }
                 await fetchCloudExpenses();
+                populateAllSelects();
+                renderCategoryFilterChips();
                 renderAll();
                 showToast(editId ? 'Gasto atualizado na nuvem!' : 'Gasto salvo na nuvem!');
                 return true;
-            } catch (err) {
+            } catch {
                 showToast('Erro de conexão ao salvar gasto.', 'error');
                 return false;
             }
@@ -1181,6 +1535,7 @@
 
         function populateAllSelects() {
             const types = getAllTypes();
+            const cats = getAllCategories();
 
             const fType = document.getElementById('filterType');
             const prevFType = fType.value;
@@ -1190,15 +1545,31 @@
             const eType = document.getElementById('expType');
             eType.innerHTML = '<option value="all">Todos os Tipos</option>' + types.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
 
-            const catOptions = CATEGORIES.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+            const catOptions = cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+
             const fCat = document.getElementById('filterCategory');
             const prevFCat = fCat.value;
             fCat.innerHTML = '<option value="all">Todas as Categorias</option>' + catOptions;
-            fCat.value = CATEGORIES.some(c => c.name === prevFCat) ? prevFCat : 'all';
+            fCat.value = cats.some(c => c.name.toLowerCase() === prevFCat.toLowerCase()) ? prevFCat : 'all';
 
-            document.getElementById('expenseCategory').innerHTML = catOptions;
-            document.getElementById('rcCat').innerHTML = catOptions;
-            document.getElementById('expCategory').innerHTML = '<option value="all">Todas</option>' + catOptions;
+            const expCatEl = document.getElementById('expenseCategory');
+            const prevExpCat = expCatEl.value;
+            expCatEl.innerHTML = catOptions;
+            if (prevExpCat && cats.some(c => c.name.toLowerCase() === prevExpCat.toLowerCase())) {
+                expCatEl.value = prevExpCat;
+            }
+
+            const rcCatEl = document.getElementById('rcCat');
+            const prevRcCat = rcCatEl.value;
+            rcCatEl.innerHTML = catOptions;
+            if (prevRcCat && cats.some(c => c.name.toLowerCase() === prevRcCat.toLowerCase())) {
+                rcCatEl.value = prevRcCat;
+            }
+
+            const expFilterCatEl = document.getElementById('expCategory');
+            const prevExpFilterCat = expFilterCatEl.value;
+            expFilterCatEl.innerHTML = '<option value="all">Todas</option>' + catOptions;
+            expFilterCatEl.value = cats.some(c => c.name.toLowerCase() === prevExpFilterCat.toLowerCase()) ? prevExpFilterCat : 'all';
         }
 
         function getFilteredExpenses(includeSearch = true) {
@@ -1220,7 +1591,7 @@
                     if (y !== now.getFullYear() || (m - 1) !== now.getMonth()) return false;
                 }
                 if (state.filters.type !== 'all' && (e.tipo || 'Pessoal').toLowerCase() !== state.filters.type.toLowerCase()) return false;
-                if (state.filters.category !== 'all' && (e.categoria || 'Outros') !== state.filters.category) return false;
+                if (state.filters.category !== 'all' && (e.categoria || 'Outros').toLowerCase() !== state.filters.category.toLowerCase()) return false;
 
                 if (includeSearch && state.filters.search.trim()) {
                     const q = normalizeText(state.filters.search);
@@ -1478,14 +1849,19 @@
             document.getElementById('expenseOrigin').value = prefill?.origem || 'Manual';
             document.getElementById('expenseDate').value = prefill?.data || getRelDate(0);
             document.getElementById('quickAddTypeBox').classList.add('hidden');
+            document.getElementById('quickAddCategoryBox').classList.add('hidden');
 
+            populateAllSelects();
             state.selectedFormType = prefill?.tipo || 'Pessoal';
             renderTypeChips('formTypeChips', state.selectedFormType, (t) => { state.selectedFormType = t; });
 
             if (prefill) {
                 if (prefill.estabelecimento) document.getElementById('expenseEstablishment').value = prefill.estabelecimento;
                 if (prefill.valor) document.getElementById('expenseAmount').value = Number(prefill.valor).toFixed(2);
-                if (prefill.categoria) document.getElementById('expenseCategory').value = prefill.categoria;
+                if (prefill.categoria) {
+                    const matched = getAllCategories().find(c => c.name.toLowerCase() === String(prefill.categoria).toLowerCase());
+                    if (matched) document.getElementById('expenseCategory').value = matched.name;
+                }
                 if (prefill.observacao) document.getElementById('expenseNotes').value = prefill.observacao;
             }
 
@@ -1496,6 +1872,7 @@
         window.openEditExpense = function(id) {
             const exp = state.expenses.find(e => String(e.id) === String(id));
             if (!exp) return;
+            populateAllSelects();
             document.getElementById('expenseModalTitle').textContent = 'Editar Gasto';
             document.getElementById('expenseId').value = exp.id;
             document.getElementById('expenseOrigin').value = exp.origem || 'Manual';
@@ -1505,6 +1882,7 @@
             document.getElementById('expenseCategory').value = exp.categoria || 'Outros';
             document.getElementById('expenseNotes').value = exp.observacao || '';
             document.getElementById('quickAddTypeBox').classList.add('hidden');
+            document.getElementById('quickAddCategoryBox').classList.add('hidden');
 
             state.selectedFormType = exp.tipo || 'Pessoal';
             renderTypeChips('formTypeChips', state.selectedFormType, (t) => { state.selectedFormType = t; });
@@ -1517,6 +1895,14 @@
             if (!exp) return;
             openConfirm('Excluir gasto', `Remover ${formatBRL(exp.valor)} em "${exp.estabelecimento}"?`, () => deleteExpenseRecord(id));
         };
+
+        function openCategoriesModal() {
+            state.renamingCategoryName = null;
+            document.getElementById('renameCategoryBox').classList.add('hidden');
+            renderCategoriesManager();
+            document.getElementById('categoriesModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
 
         // ==================== COMANDO DE VOZ (pt-BR) ====================
 
@@ -1551,11 +1937,18 @@
                 { name: 'Lazer', kw: ['cinema', 'bar', 'netflix', 'show', 'viagem'] },
                 { name: 'Educação', kw: ['curso', 'livro', 'faculdade', 'escola'] },
                 { name: 'Moradia', kw: ['aluguel', 'luz', 'energia', 'agua', 'internet'] },
-                { name: 'Compras', kw: ['amazon', 'shopping', 'loja', 'roupa'] },
-                { name: 'Serviços', kw: ['software', 'nuvem', 'assinatura', 'manutencao'] }
+                { name: 'Assinaturas', kw: ['assinatura', 'plano', 'software', 'nuvem'] }
             ];
             for (const r of catRules) {
-                if (r.kw.some(k => norm.includes(k))) { categoria = r.name; break; }
+                if (r.kw.some(k => norm.includes(k)) && getAllCategories().some(c => c.name === r.name)) {
+                    categoria = r.name;
+                    break;
+                }
+            }
+            if (categoria === 'Outros') {
+                for (const c of getAllCategories()) {
+                    if (norm.includes(normalizeText(c.name))) { categoria = c.name; break; }
+                }
             }
 
             let est = text
@@ -1622,7 +2015,8 @@
         function fillReceiptFields(data) {
             document.getElementById('rcEst').value = data.estabelecimento || '';
             document.getElementById('rcVal').value = data.valor ? Number(data.valor).toFixed(2) : '';
-            document.getElementById('rcCat').value = data.categoria || 'Outros';
+            const matchedCat = getAllCategories().find(c => c.name.toLowerCase() === String(data.categoria || '').toLowerCase());
+            document.getElementById('rcCat').value = matchedCat ? matchedCat.name : 'Outros';
             document.getElementById('rcDate').value = data.data || getRelDate(0);
             state.selectedReceiptType = data.tipo || 'Pessoal';
             renderTypeChips('receiptTypeChips', state.selectedReceiptType, (t) => { state.selectedReceiptType = t; });
@@ -1634,6 +2028,7 @@
                 showToast('Imagem carregada! Preencha os dados ou configure a chave Gemini para OCR automático.');
                 return;
             }
+            const catNames = getAllCategories().map(c => c.name).join('|');
             showToast('Analisando nota com IA...');
             try {
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
@@ -1642,7 +2037,7 @@
                     body: JSON.stringify({
                         contents: [{
                             parts: [
-                                { text: 'Extraia desta nota fiscal apenas um JSON válido: {"estabelecimento":"", "valor":0.00, "categoria":"Alimentação|Transporte|Moradia|Saúde|Lazer|Educação|Compras|Serviços|Outros", "data":"YYYY-MM-DD", "tipo":"Pessoal|Profissional"}' },
+                                { text: `Extraia desta nota fiscal apenas um JSON válido: {"estabelecimento":"", "valor":0.00, "categoria":"${catNames}", "data":"YYYY-MM-DD", "tipo":"Pessoal|Profissional"}` },
                                 { inlineData: { mimeType, data: base64 } }
                             ]
                         }]
@@ -1674,7 +2069,7 @@
                 if (dStart && d < dStart) return false;
                 if (dEnd && d > dEnd) return false;
                 if (tipo !== 'all' && (e.tipo || 'Pessoal').toLowerCase() !== tipo.toLowerCase()) return false;
-                if (cat !== 'all' && e.categoria !== cat) return false;
+                if (cat !== 'all' && (e.categoria || '').toLowerCase() !== cat.toLowerCase()) return false;
                 if (est && !normalizeText(e.estabelecimento).includes(est)) return false;
                 return true;
             });
@@ -1745,7 +2140,6 @@
         // ==================== EVENT LISTENERS ====================
 
         function bindEvents() {
-            // Auth Tabs
             document.getElementById('tabLogin').addEventListener('click', () => {
                 state.authMode = 'login';
                 document.getElementById('tabLogin').className = 'py-2 text-sm font-semibold rounded-lg bg-white text-emerald-700 shadow-sm transition-all';
@@ -1773,17 +2167,19 @@
             document.getElementById('btnSync').addEventListener('click', async () => {
                 if (state.isDemo) return showToast('Você está no Modo Demonstração Offline.');
                 await fetchCloudExpenses();
+                populateAllSelects();
+                renderCategoryFilterChips();
                 renderAll();
                 showToast('Dados sincronizados!');
             });
 
-            // Ações de abertura de modais (Header + Mobile Nav)
             const openVoice = () => {
                 document.getElementById('voiceModal').classList.remove('hidden');
                 renderTypeChips('voiceTypeChips', state.selectedVoiceType, (t) => { state.selectedVoiceType = t; });
                 lucide.createIcons();
             };
             const openReceipt = () => {
+                populateAllSelects();
                 document.getElementById('receiptModal').classList.remove('hidden');
                 document.getElementById('rcDate').value = getRelDate(0);
                 document.getElementById('geminiKeyInput').value = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
@@ -1791,6 +2187,7 @@
                 lucide.createIcons();
             };
             const openExport = () => {
+                populateAllSelects();
                 updateExportPreview();
                 document.getElementById('exportModal').classList.remove('hidden');
                 lucide.createIcons();
@@ -1802,9 +2199,65 @@
             document.getElementById('navMobileVoice').addEventListener('click', openVoice);
             document.getElementById('btnHeaderReceipt').addEventListener('click', openReceipt);
             document.getElementById('navMobileReceipt').addEventListener('click', openReceipt);
+            document.getElementById('btnHeaderCategories').addEventListener('click', openCategoriesModal);
+            document.getElementById('btnManageCategories').addEventListener('click', openCategoriesModal);
+            document.getElementById('btnQuickChipAddCategory').addEventListener('click', openCategoriesModal);
             document.getElementById('btnHeaderExport').addEventListener('click', openExport);
             document.getElementById('navMobileExport').addEventListener('click', openExport);
             document.getElementById('navMobileHome').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+            // Gerenciar Categorias Modal
+            document.getElementById('addCategoryForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const nameInp = document.getElementById('newCategoryNameInput');
+                const colorInp = document.getElementById('newCategoryColorInput');
+                const created = addCustomCategory(nameInp.value, colorInp.value);
+                if (created) {
+                    nameInp.value = '';
+                }
+            });
+
+            document.querySelectorAll('.cat-color-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const hex = btn.dataset.catcolor;
+                    document.getElementById('newCategoryColorInput').value = hex;
+                    if (state.renamingCategoryName) {
+                        updateCategoryColor(state.renamingCategoryName, hex);
+                    }
+                });
+            });
+
+            document.getElementById('btnConfirmRenameCategory').addEventListener('click', async () => {
+                if (!state.renamingCategoryName) return;
+                const val = document.getElementById('renameCategoryInput').value;
+                await renameCustomCategory(state.renamingCategoryName, val);
+            });
+
+            document.getElementById('btnCancelRenameCategory').addEventListener('click', () => {
+                state.renamingCategoryName = null;
+                document.getElementById('renameCategoryBox').classList.add('hidden');
+            });
+
+            // Quick Add Categoria dentro do formulário de gasto
+            document.getElementById('btnToggleQuickAddCategory').addEventListener('click', () => {
+                const box = document.getElementById('quickAddCategoryBox');
+                box.classList.toggle('hidden');
+                if (!box.classList.contains('hidden')) document.getElementById('quickNewCategoryInput').focus();
+            });
+            document.getElementById('btnCancelQuickCategory').addEventListener('click', () => {
+                document.getElementById('quickAddCategoryBox').classList.add('hidden');
+                document.getElementById('quickNewCategoryInput').value = '';
+            });
+            document.getElementById('btnSaveQuickCategory').addEventListener('click', () => {
+                const nameInp = document.getElementById('quickNewCategoryInput');
+                const colorInp = document.getElementById('quickNewCategoryColor');
+                const created = addCustomCategory(nameInp.value, colorInp.value);
+                if (created) {
+                    document.getElementById('expenseCategory').value = created;
+                    nameInp.value = '';
+                    document.getElementById('quickAddCategoryBox').classList.add('hidden');
+                }
+            });
 
             // Lightbox Nota Fiscal
             document.getElementById('receiptPreviewBox').addEventListener('click', () => {
@@ -1832,7 +2285,6 @@
                 if (addCustomType(inp.value)) inp.value = '';
             });
 
-            // Quick Add Tipo dentro do formulário de gasto
             document.getElementById('btnToggleQuickAddType').addEventListener('click', () => {
                 const box = document.getElementById('quickAddTypeBox');
                 box.classList.toggle('hidden');
@@ -1852,7 +2304,7 @@
             // Fechar Modais
             document.querySelectorAll('.close-modal').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    ['expenseModal', 'typesModal', 'voiceModal', 'receiptModal', 'exportModal'].forEach(id => {
+                    ['expenseModal', 'categoriesModal', 'typesModal', 'voiceModal', 'receiptModal', 'exportModal'].forEach(id => {
                         document.getElementById(id).classList.add('hidden');
                     });
                 });
@@ -1884,7 +2336,11 @@
                 });
             });
             document.getElementById('filterType').addEventListener('change', e => { state.filters.type = e.target.value; renderAll(); });
-            document.getElementById('filterCategory').addEventListener('change', e => { state.filters.category = e.target.value; renderAll(); });
+            document.getElementById('filterCategory').addEventListener('change', e => {
+                state.filters.category = e.target.value;
+                renderCategoryFilterChips();
+                renderAll();
+            });
             document.getElementById('searchInput').addEventListener('input', e => { state.filters.search = e.target.value; renderHistory(getFilteredExpenses(true)); lucide.createIcons(); });
             document.getElementById('sortSelect').addEventListener('change', e => { state.filters.sort = e.target.value; renderHistory(getFilteredExpenses(true)); lucide.createIcons(); });
 
@@ -1990,6 +2446,7 @@
 
         window.addEventListener('DOMContentLoaded', async () => {
             loadCustomTypes();
+            loadCustomCategories();
             initVoice();
             bindEvents();
             lucide.createIcons();
