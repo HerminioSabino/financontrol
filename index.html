@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#059669">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -46,6 +46,18 @@
         /* Oculta scrollbar horizontal em barras de chips */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Margem de segurança inferior para barras de gestos/botões do Android na vertical */
+        .mobile-nav-safe {
+            padding-top: 8px;
+            padding-bottom: calc(28px + env(safe-area-inset-bottom, 12px));
+        }
+        .main-bottom-clearance {
+            padding-bottom: calc(116px + env(safe-area-inset-bottom, 16px));
+        }
+        .toast-bottom-clearance {
+            bottom: calc(108px + env(safe-area-inset-bottom, 16px));
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
@@ -120,7 +132,7 @@
     </div>
 
     <!-- ==================== APLICATIVO PRINCIPAL ==================== -->
-    <div id="appShell" class="hidden flex-1 flex flex-col pb-20 md:pb-6">
+    <div id="appShell" class="hidden flex-1 flex flex-col main-bottom-clearance md:pb-6">
 
         <!-- Cabeçalho Superior -->
         <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
@@ -360,24 +372,24 @@
             </section>
         </main>
 
-        <!-- Barra de Navegação Inferior Fixa (Mobile / APK) -->
-        <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
-            <button id="navMobileHome" type="button" class="flex flex-col items-center gap-0.5 px-3 py-1 text-emerald-600">
+        <!-- Barra de Navegação Inferior Fixa (Mobile / APK) com folga segura para barras do sistema Android -->
+        <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-2 mobile-nav-safe flex items-center justify-around shadow-[0_-4px_12px_rgba(15,23,42,0.08)]">
+            <button id="navMobileHome" type="button" class="flex flex-col items-center gap-0.5 px-3 py-1.5 text-emerald-600">
                 <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
                 <span class="text-[10px] font-semibold">Início</span>
             </button>
-            <button id="navMobileVoice" type="button" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500 hover:text-emerald-600">
+            <button id="navMobileVoice" type="button" class="flex flex-col items-center gap-0.5 px-3 py-1.5 text-slate-500 hover:text-emerald-600">
                 <i data-lucide="mic" class="w-5 h-5"></i>
                 <span class="text-[10px] font-medium">Voz</span>
             </button>
-            <button id="navMobileAdd" type="button" class="flex items-center justify-center w-12 h-12 -mt-5 rounded-2xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 active:scale-95 transition-transform">
+            <button id="navMobileAdd" type="button" class="flex items-center justify-center w-12 h-12 -mt-4 rounded-2xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 active:scale-95 transition-transform">
                 <i data-lucide="plus" class="w-6 h-6"></i>
             </button>
-            <button id="navMobileReceipt" type="button" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500 hover:text-emerald-600">
+            <button id="navMobileReceipt" type="button" class="flex flex-col items-center gap-0.5 px-3 py-1.5 text-slate-500 hover:text-emerald-600">
                 <i data-lucide="scan-line" class="w-5 h-5"></i>
                 <span class="text-[10px] font-medium">Nota</span>
             </button>
-            <button id="navMobileExport" type="button" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500 hover:text-emerald-600">
+            <button id="navMobileExport" type="button" class="flex flex-col items-center gap-0.5 px-3 py-1.5 text-slate-500 hover:text-emerald-600">
                 <i data-lucide="download" class="w-5 h-5"></i>
                 <span class="text-[10px] font-medium">Exportar</span>
             </button>
@@ -538,7 +550,7 @@
         </div>
     </div>
 
-    <!-- Modal: Scanner de Nota Fiscal (IA) -->
+    <!-- Modal: Scanner de Nota Fiscal (IA + Lightbox) -->
     <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[92vh]">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -562,12 +574,15 @@
                     <input id="receiptFileInput" type="file" accept="image/*" capture="environment" class="hidden">
                     <i data-lucide="camera" class="w-7 h-7 text-emerald-600 mx-auto mb-2"></i>
                     <p class="text-sm font-semibold text-slate-700">Tirar foto ou escolher imagem da nota</p>
-                    <p class="text-xs text-slate-400 mt-0.5">JPG, PNG ou WebP</p>
+                    <p class="text-xs text-slate-400 mt-0.5">JPG, PNG ou WebP • Toque na imagem para ampliar</p>
                 </label>
 
-                <!-- Preview da imagem -->
-                <div id="receiptPreviewBox" class="hidden relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
+                <!-- Preview da imagem (clicável para Lightbox) -->
+                <div id="receiptPreviewBox" class="hidden relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900 cursor-zoom-in group" title="Clique para ampliar">
                     <img id="receiptPreviewImg" alt="Preview Nota Fiscal" class="w-full max-h-44 object-contain mx-auto">
+                    <span class="absolute bottom-2 right-2 bg-slate-900/75 text-white text-[10px] font-semibold px-2 py-1 rounded-lg flex items-center gap-1">
+                        <i data-lucide="maximize-2" class="w-3 h-3"></i> Ampliar
+                    </span>
                 </div>
 
                 <!-- 3 Notas de Exemplo -->
@@ -621,6 +636,14 @@
                 <button id="btnReceiptSave" type="button" class="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl">Salvar Nota</button>
             </div>
         </div>
+    </div>
+
+    <!-- Lightbox de Imagem da Nota Fiscal -->
+    <div id="lightboxModal" class="hidden fixed inset-0 z-[60] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <button id="btnCloseLightbox" type="button" class="absolute top-4 right-4 p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors" title="Fechar">
+            <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        <img id="lightboxImg" alt="Nota Fiscal Ampliada" class="max-w-full max-h-[88vh] object-contain rounded-2xl shadow-2xl">
     </div>
 
     <!-- Modal: Exportação Avançada (CSV, PDF e JSON) -->
@@ -706,7 +729,7 @@
     </div>
 
     <!-- Container de Toasts -->
-    <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toastContainer" class="fixed toast-bottom-clearance md:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
     <script>
@@ -737,19 +760,19 @@
         const DEFAULT_TYPES = ['Pessoal', 'Profissional'];
 
         const TYPE_COLOR_PALETTE = [
-            { bg: '#ecfdf5', text: '#047857', border: '#a7f3d0', bar: '#10b981' }, // Pessoal (Esmeralda)
-            { bg: '#eef2ff', text: '#4338ca', border: '#c7d2fe', bar: '#4f46e5' }, // Profissional (Índigo)
-            { bg: '#f5f3ff', text: '#6d28d9', border: '#ddd6fe', bar: '#8b5cf6' }, // Personalizado 1
-            { bg: '#fffbeb', text: '#b45309', border: '#fde68a', bar: '#f59e0b' }, // Personalizado 2
-            { bg: '#fff1f2', text: '#be123c', border: '#fecdd3', bar: '#f43f5e' }, // Personalizado 3
-            { bg: '#ecfeff', text: '#0e7490', border: '#a5f3fc', bar: '#06b6d4' }, // Personalizado 4
-            { bg: '#fdf4ff', text: '#a21caf', border: '#f5d0fe', bar: '#d946ef' }  // Personalizado 5
+            { bg: '#ecfdf5', text: '#047857', border: '#a7f3d0', bar: '#10b981' },
+            { bg: '#eef2ff', text: '#4338ca', border: '#c7d2fe', bar: '#4f46e5' },
+            { bg: '#f5f3ff', text: '#6d28d9', border: '#ddd6fe', bar: '#8b5cf6' },
+            { bg: '#fffbeb', text: '#b45309', border: '#fde68a', bar: '#f59e0b' },
+            { bg: '#fff1f2', text: '#be123c', border: '#fecdd3', bar: '#f43f5e' },
+            { bg: '#ecfeff', text: '#0e7490', border: '#a5f3fc', bar: '#06b6d4' },
+            { bg: '#fdf4ff', text: '#a21caf', border: '#f5d0fe', bar: '#d946ef' }
         ];
 
         const state = {
-            authMode: 'login', // login | signup
+            authMode: 'login',
             isDemo: false,
-            session: null,     // { access_token, refresh_token, user }
+            session: null,
             expenses: [],
             customTypes: [],
             selectedFormType: 'Pessoal',
@@ -1077,7 +1100,6 @@
                     categoria: item.categoria || 'Outros',
                     origem: item.origem || 'Manual'
                 }));
-                // Incorpora automaticamente qualquer tipo personalizado vindo do banco
                 let addedNewType = false;
                 state.expenses.forEach(e => {
                     if (e.tipo && !getAllTypes().some(t => t.toLowerCase() === e.tipo.toLowerCase())) {
@@ -1160,17 +1182,14 @@
         function populateAllSelects() {
             const types = getAllTypes();
 
-            // Select Filtro Tipo
             const fType = document.getElementById('filterType');
             const prevFType = fType.value;
             fType.innerHTML = '<option value="all">Todos os Tipos</option>' + types.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
             fType.value = types.includes(prevFType) ? prevFType : 'all';
 
-            // Select Exportação Tipo
             const eType = document.getElementById('expType');
             eType.innerHTML = '<option value="all">Todos os Tipos</option>' + types.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
 
-            // Selects de Categoria
             const catOptions = CATEGORIES.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
             const fCat = document.getElementById('filterCategory');
             const prevFCat = fCat.value;
@@ -1382,7 +1401,6 @@
             }
             empty.classList.add('hidden');
 
-            // Tabela Desktop
             tbody.innerHTML = sorted.map(e => {
                 const tipo = e.tipo || 'Pessoal';
                 const ts = getTypeStyle(tipo);
@@ -1417,7 +1435,6 @@
                 `;
             }).join('');
 
-            // Cards Mobile
             mobileList.innerHTML = sorted.map(e => {
                 const tipo = e.tipo || 'Pessoal';
                 const ts = getTypeStyle(tipo);
@@ -1505,19 +1522,16 @@
 
         function parseVoiceCommand(text) {
             const norm = normalizeText(text);
-            // Valor
             let valor = null;
             let m = text.match(/(\d+(?:[.,]\d+)?)\s*reais?\s*(?:e\s*(\d{1,2})\s*centavos?)?/i) || text.match(/\b(\d+[.,]\d{1,2})\b/) || text.match(/\b(\d{1,6})\b/);
             if (m) {
                 valor = parseFloat(m[1].replace(',', '.')) + (m[2] ? parseInt(m[2], 10) / 100 : 0);
             }
 
-            // Data
             let data = getRelDate(0);
             if (norm.includes('anteontem')) data = getRelDate(-2);
             else if (norm.includes('ontem')) data = getRelDate(-1);
 
-            // Tipo de Gasto (detecta Profissional / Trabalho / Pessoal ou tipos personalizados)
             let tipo = 'Pessoal';
             if (/\b(profissional|trabalho|empresa|escritorio|cliente|corporativo)\b/.test(norm)) {
                 tipo = 'Profissional';
@@ -1529,7 +1543,6 @@
                 }
             }
 
-            // Categoria
             let categoria = 'Outros';
             const catRules = [
                 { name: 'Alimentação', kw: ['mercado', 'supermercado', 'padaria', 'restaurante', 'almoco', 'jantar', 'ifood', 'cafe', 'lanche'] },
@@ -1545,7 +1558,6 @@
                 if (r.kw.some(k => norm.includes(k))) { categoria = r.name; break; }
             }
 
-            // Estabelecimento
             let est = text
                 .replace(/\b(gastei|paguei|comprei|reais|centavos|hoje|ontem|anteontem|pessoal|profissional|trabalho|no|na|em|de|do|da)\b/gi, ' ')
                 .replace(/\b\d+(?:[.,]\d+)?\b/g, ' ')
@@ -1794,6 +1806,21 @@
             document.getElementById('navMobileExport').addEventListener('click', openExport);
             document.getElementById('navMobileHome').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
+            // Lightbox Nota Fiscal
+            document.getElementById('receiptPreviewBox').addEventListener('click', () => {
+                const src = document.getElementById('receiptPreviewImg').src;
+                if (!src) return;
+                document.getElementById('lightboxImg').src = src;
+                document.getElementById('lightboxModal').classList.remove('hidden');
+                lucide.createIcons();
+            });
+            document.getElementById('btnCloseLightbox').addEventListener('click', () => {
+                document.getElementById('lightboxModal').classList.add('hidden');
+            });
+            document.getElementById('lightboxModal').addEventListener('click', (e) => {
+                if (e.target.id === 'lightboxModal') document.getElementById('lightboxModal').classList.add('hidden');
+            });
+
             // Gerenciar Tipos
             document.getElementById('btnManageTypes').addEventListener('click', () => {
                 renderTypesManager();
@@ -1967,7 +1994,6 @@
             bindEvents();
             lucide.createIcons();
 
-            // Restaura sessão salva se existir
             try {
                 const saved = localStorage.getItem(STORAGE_KEYS.SESSION);
                 if (saved) {
