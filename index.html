@@ -15,7 +15,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- jsPDF & AutoTable para geração de PDF nativo -->
+  <!-- jsPDF & AutoTable para geracao de PDF nativo -->
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 
@@ -74,7 +74,7 @@
     }
 
     .main-content {
-      padding-bottom: calc(124px + env(safe-area-inset-bottom, 24px));
+      padding-bottom: calc(128px + env(safe-area-inset-bottom, 24px));
     }
 
     .bottom-nav {
@@ -82,10 +82,10 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(255, 255, 255, 0.97);
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(12px);
       border-top: 1px solid #e2e8f0;
-      padding: 8px 8px calc(32px + env(safe-area-inset-bottom, 16px));
+      padding: 8px 6px calc(32px + env(safe-area-inset-bottom, 16px));
       z-index: 40;
       box-shadow: 0 -6px 20px -4px rgba(15, 23, 42, 0.08);
     }
@@ -101,7 +101,7 @@
 
     #toast-container {
       position: fixed;
-      bottom: calc(108px + env(safe-area-inset-bottom, 24px));
+      bottom: calc(110px + env(safe-area-inset-bottom, 24px));
       right: 16px;
       left: 16px;
       z-index: 95;
@@ -153,7 +153,7 @@
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
 
-  <!-- ==================== TELA DE AUTENTICAÇÃO (LOGIN / CADASTRO / DEMO) ==================== -->
+  <!-- ==================== TELA DE AUTENTICACAO ==================== -->
   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
       <div class="bg-gradient-to-r from-emerald-700 to-emerald-600 px-6 py-7 text-white text-center">
@@ -188,7 +188,7 @@
             <label for="auth-password" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Senha</label>
             <div class="relative">
               <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input type="password" id="auth-password" required minlength="6" placeholder="Mínimo 6 caracteres"
+              <input type="password" id="auth-password" required minlength="6" placeholder="Minimo 6 caracteres"
                 class="w-full pl-10 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
               <button type="button" onclick="toggleAuthPasswordVisibility()" class="text-slate-400 hover:text-slate-600 absolute right-3 top-1/2 -translate-y-1/2 p-1" title="Mostrar ou ocultar senha">
                 <i id="eye-icon" data-lucide="eye" class="w-4 h-4"></i>
@@ -212,7 +212,7 @@
 
         <button type="button" onclick="enterDemoMode()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center justify-center gap-2">
           <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
-          Entrar em Modo Demonstração Offline
+          Entrar em Modo Demonstracao Offline
         </button>
 
         <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
@@ -223,10 +223,10 @@
     </div>
   </div>
 
-  <!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
+  <!-- ==================== APLICACAO PRINCIPAL ==================== -->
   <div id="app-shell" class="hidden min-h-screen flex flex-col">
 
-    <!-- Cabeçalho Superior -->
+    <!-- Cabecalho Superior -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 pt-[var(--sat)]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -245,17 +245,18 @@
           </div>
         </div>
 
+        <!-- Navegacao Desktop (5 abas incluindo Categorias & Tipos) -->
         <div class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-          <button type="button" onclick="navigateTo('dashboard')" data-nav="dashboard" class="desktop-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <button type="button" onclick="navigateTo('dashboard')" data-nav="dashboard" class="desktop-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
             <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
           </button>
-          <button type="button" onclick="navigateTo('historico')" data-nav="historico" class="desktop-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
-            <i data-lucide="receipt-text" class="w-3.5 h-3.5"></i> Histórico
+          <button type="button" onclick="navigateTo('historico')" data-nav="historico" class="desktop-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="receipt-text" class="w-3.5 h-3.5"></i> Historico
           </button>
-          <button type="button" onclick="navigateTo('categorias')" data-nav="categorias" class="desktop-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
-            <i data-lucide="tags" class="w-3.5 h-3.5"></i> Categorias
+          <button type="button" onclick="navigateTo('categorias_tipos')" data-nav="categorias_tipos" class="desktop-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="tags" class="w-3.5 h-3.5"></i> Categorias & Tipos
           </button>
-          <button type="button" onclick="navigateTo('scanner')" data-nav="scanner" class="desktop-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <button type="button" onclick="navigateTo('scanner')" data-nav="scanner" class="desktop-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
             <i data-lucide="scan-line" class="w-3.5 h-3.5"></i> Scanner NF
           </button>
         </div>
@@ -280,7 +281,7 @@
       </div>
     </header>
 
-    <!-- Conteúdo Principal -->
+    <!-- Conteudo Principal -->
     <main class="main-content flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 space-y-6">
 
       <!-- Barra de Filtros Globais -->
@@ -290,9 +291,9 @@
             <button type="button" onclick="setPeriodFilter('all')" data-period="all" class="period-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">Tudo</button>
             <button type="button" onclick="setPeriodFilter('7d')" data-period="7d" class="period-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">7 dias</button>
             <button type="button" onclick="setPeriodFilter('30d')" data-period="30d" class="period-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">30 dias</button>
-            <button type="button" onclick="setPeriodFilter('month')" data-period="month" class="period-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">Este mês</button>
+            <button type="button" onclick="setPeriodFilter('month')" data-period="month" class="period-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">Este mes</button>
             <button type="button" onclick="setPeriodFilter('custom')" data-period="custom" class="period-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1">
-              <i data-lucide="calendar" class="w-3.5 h-3.5"></i> Período
+              <i data-lucide="calendar" class="w-3.5 h-3.5"></i> Periodo
             </button>
           </div>
 
@@ -320,7 +321,7 @@
             <input type="date" id="date-start" onchange="onFilterChange()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-800" />
           </div>
           <div class="flex items-center gap-2">
-            <label for="date-end" class="font-semibold text-slate-600">Até:</label>
+            <label for="date-end" class="font-semibold text-slate-600">Ate:</label>
             <input type="date" id="date-end" onchange="onFilterChange()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-800" />
           </div>
           <button type="button" onclick="resetAllFilters()" class="text-emerald-700 hover:underline font-semibold ml-auto">Limpar filtros</button>
@@ -332,13 +333,13 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
             <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total no Período</span>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total no Periodo</span>
               <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <i data-lucide="dollar-sign" class="w-4 h-4"></i>
               </div>
             </div>
             <p id="kpi-total" class="text-2xl font-bold text-slate-900 tracking-tight">R$ 0,00</p>
-            <p id="kpi-total-sub" class="text-xs text-slate-500 mt-1">0 lançamentos filtrados</p>
+            <p id="kpi-total-sub" class="text-xs text-slate-500 mt-1">0 lancamentos filtrados</p>
           </div>
 
           <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
@@ -375,30 +376,30 @@
           </div>
         </div>
 
-        <!-- Distribuição por Tipo de Gasto -->
+        <!-- Distribuicao por Tipo de Gasto -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">Distribuição por Tipo de Gasto</h2>
+              <h2 class="text-sm font-bold text-slate-900">Distribuicao por Tipo de Gasto</h2>
               <p class="text-xs text-slate-500">Pessoal, Profissional e tags personalizadas</p>
             </div>
-            <button type="button" onclick="openCustomTypeModal()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition">
-              <i data-lucide="tag" class="w-3.5 h-3.5"></i> + Novo Tipo
+            <button type="button" onclick="navigateTo('categorias_tipos')" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition">
+              <i data-lucide="tag" class="w-3.5 h-3.5"></i> Gerenciar Categorias & Tipos
             </button>
           </div>
           <div id="tipo-breakdown-chips" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- Gráficos -->
+        <!-- Graficos -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
             <h3 class="text-sm font-bold text-slate-900 mb-1">Gastos por Categoria</h3>
-            <p class="text-xs text-slate-500 mb-4">Proporção no período selecionado</p>
+            <p class="text-xs text-slate-500 mb-4">Proporcao no periodo selecionado</p>
             <div class="relative h-64">
               <canvas id="chart-category"></canvas>
               <div id="empty-chart-category" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs">
                 <i data-lucide="pie-chart" class="w-8 h-8 mb-2 opacity-50"></i>
-                <span>Sem gastos para exibir no gráfico</span>
+                <span>Sem gastos para exibir no grafico</span>
               </div>
             </div>
           </div>
@@ -406,7 +407,7 @@
           <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
             <div class="flex items-center justify-between mb-4">
               <div>
-                <h3 class="text-sm font-bold text-slate-900">Evolução & Estabelecimentos</h3>
+                <h3 class="text-sm font-bold text-slate-900">Evolucao & Estabelecimentos</h3>
                 <p class="text-xs text-slate-500">Gastos ao longo das datas filtradas</p>
               </div>
               <div class="flex bg-slate-100 p-0.5 rounded-lg text-[11px] font-semibold">
@@ -418,18 +419,18 @@
               <canvas id="chart-secondary"></canvas>
               <div id="empty-chart-secondary" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs">
                 <i data-lucide="bar-chart-3" class="w-8 h-8 mb-2 opacity-50"></i>
-                <span>Sem dados suficientes para o gráfico</span>
+                <span>Sem dados suficientes para o grafico</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Prévia de Lançamentos Recentes -->
+        <!-- Previa de Lancamentos Recentes -->
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">Lançamentos Recentes</h3>
-              <p class="text-xs text-slate-500">Últimos registros de acordo com os filtros ativos</p>
+              <h3 class="text-sm font-bold text-slate-900">Lancamentos Recentes</h3>
+              <p class="text-xs text-slate-500">Ultimos registros de acordo com os filtros ativos</p>
             </div>
             <button type="button" onclick="navigateTo('historico')" class="text-xs font-semibold text-emerald-700 hover:underline flex items-center gap-1">
               Ver todos <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
@@ -439,12 +440,12 @@
         </div>
       </div>
 
-      <!-- ==================== VIEW 2: HISTÓRICO COMPLETO ==================== -->
+      <!-- ==================== VIEW 2: HISTORICO COMPLETO ==================== -->
       <div id="view-historico" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="relative flex-1">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="search-input" oninput="onFilterChange()" placeholder="Buscar estabelecimento, categoria, tipo ou observação..."
+            <input type="text" id="search-input" oninput="onFilterChange()" placeholder="Buscar estabelecimento, categoria, tipo ou observacao..."
               class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
           </div>
           <div class="flex items-center gap-2">
@@ -468,7 +469,7 @@
                   <th class="py-3.5 px-4">Tipo</th>
                   <th class="py-3.5 px-4">Origem</th>
                   <th class="py-3.5 px-4 text-right">Valor</th>
-                  <th class="py-3.5 px-4 text-right">Ações</th>
+                  <th class="py-3.5 px-4 text-right">Acoes</th>
                 </tr>
               </thead>
               <tbody id="history-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -479,18 +480,25 @@
         <div id="history-mobile-cards" class="md:hidden space-y-3"></div>
       </div>
 
-      <!-- ==================== VIEW 3: GERENCIADOR DE CATEGORIAS ==================== -->
-      <div id="view-categorias" class="hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm h-fit">
-            <h2 class="text-base font-bold text-slate-900 mb-1">Nova Categoria</h2>
-            <p class="text-xs text-slate-500 mb-4">Crie categorias personalizadas com cor própria para organizar seus gastos.</p>
+      <!-- ==================== VIEW 3: ABA DEDICADA CATEGORIAS & TIPOS ==================== -->
+      <div id="view-categorias_tipos" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-            <form id="create-category-form" onsubmit="handleCreateCategory(event)" class="space-y-4">
+          <!-- BLOCO 1: CATEGORIAS -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm space-y-5">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="tags" class="w-4 h-4 text-emerald-600"></i>
+                Categorias de Gastos
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Adicione novas categorias com cor personalizada, renomeie ou remova.</p>
+            </div>
+
+            <form id="create-category-form" onsubmit="handleCreateCategory(event)" class="space-y-3.5 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
               <div>
-                <label for="new-cat-name" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nome da Categoria *</label>
-                <input type="text" id="new-cat-name" required maxlength="32" placeholder="Ex.: Saúde, Pets, Cursos, Viagens..."
-                  class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+                <label for="new-cat-name" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Nova Categoria *</label>
+                <input type="text" id="new-cat-name" required maxlength="32" placeholder="Ex.: Saude, Pets, Cursos, Viagens..."
+                  class="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
 
               <div>
@@ -498,28 +506,57 @@
                 <div class="flex flex-wrap items-center gap-2" id="cat-color-swatches"></div>
               </div>
 
-              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition">
                 <i data-lucide="plus-circle" class="w-4 h-4"></i>
                 <span>Adicionar Categoria</span>
               </button>
             </form>
+
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Categorias Cadastradas</span>
+                <span id="categories-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">0</span>
+              </div>
+              <div id="categories-list-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
           </div>
 
-          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
-            <div class="flex items-center justify-between mb-4">
-              <div>
-                <h2 class="text-base font-bold text-slate-900">Suas Categorias</h2>
-                <p class="text-xs text-slate-500">Toque em editar para renomear ou remover uma categoria personalizada.</p>
-              </div>
-              <span id="categories-count-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">0 categorias</span>
+          <!-- BLOCO 2: TIPOS DE GASTO -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm space-y-5 h-fit">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="layers" class="w-4 h-4 text-emerald-600"></i>
+                Tipos de Gasto
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Além de Pessoal e Profissional, crie novos tipos como Reembolsavel, Obra ou Familia.</p>
             </div>
 
-            <div id="categories-list-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <form id="create-type-form" onsubmit="handleCreateTypeFromTab(event)" class="space-y-3.5 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+              <div>
+                <label for="tab-new-type-name" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Novo Tipo de Gasto *</label>
+                <input type="text" id="tab-new-type-name" required maxlength="28" placeholder="Ex.: Reembolsavel, Obra, Familia..."
+                  class="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                <i data-lucide="tag" class="w-4 h-4"></i>
+                <span>Adicionar Tipo de Gasto</span>
+              </button>
+            </form>
+
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Tipos Disponiveis</span>
+                <span id="types-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">0</span>
+              </div>
+              <div id="types-list-grid" class="space-y-2"></div>
+            </div>
           </div>
+
         </div>
       </div>
 
-      <!-- ==================== VIEW 4: SCANNER DE NOTA FISCAL (IA) ==================== -->
+      <!-- ==================== VIEW 4: SCANNER DE NOTA FISCAL ==================== -->
       <div id="view-scanner" class="hidden space-y-6">
         <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
@@ -543,15 +580,15 @@
             <p class="text-xs font-semibold text-slate-500 mb-2">Ou teste com uma nota de exemplo:</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button type="button" onclick="loadSampleReceipt(0)" class="p-3 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50/70 text-left transition">
-                <p class="text-xs font-bold text-slate-800">Supermercado Bom Preço</p>
-                <p class="text-[11px] text-slate-500">Alimentação • R$ 184,90</p>
+                <p class="text-xs font-bold text-slate-800">Supermercado Bom Preco</p>
+                <p class="text-[11px] text-slate-500">Alimentacao • R$ 184,90</p>
               </button>
               <button type="button" onclick="loadSampleReceipt(1)" class="p-3 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50/70 text-left transition">
                 <p class="text-xs font-bold text-slate-800">Auto Posto Horizonte</p>
                 <p class="text-[11px] text-slate-500">Transporte • R$ 210,00</p>
               </button>
               <button type="button" onclick="loadSampleReceipt(2)" class="p-3 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50/70 text-left transition">
-                <p class="text-xs font-bold text-slate-800">Papelaria & Escritório Central</p>
+                <p class="text-xs font-bold text-slate-800">Papelaria & Escritorio Central</p>
                 <p class="text-[11px] text-slate-500">Profissional • R$ 96,50</p>
               </button>
             </div>
@@ -559,7 +596,7 @@
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
             <div class="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-4 flex flex-col items-center justify-center min-h-[260px] relative overflow-hidden">
-              <img id="receipt-preview-img" src="" alt="Prévia da nota fiscal" onclick="openLightbox(this.src)" class="hidden max-h-64 rounded-xl object-contain cursor-zoom-in shadow-sm" />
+              <img id="receipt-preview-img" src="" alt="Previa da nota fiscal" onclick="openLightbox(this.src)" class="hidden max-h-64 rounded-xl object-contain cursor-zoom-in shadow-sm" />
               <div id="receipt-placeholder" class="text-center text-slate-400 py-8">
                 <i data-lucide="image-plus" class="w-10 h-10 mx-auto mb-2 opacity-60"></i>
                 <p class="text-xs font-medium text-slate-600">Nenhuma nota selecionada</p>
@@ -595,7 +632,7 @@
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Observação</label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Observacao</label>
                 <input type="text" id="scan-observacao" placeholder="Itens ou detalhes da nota" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
               </div>
 
@@ -610,22 +647,22 @@
 
     </main>
 
-    <!-- Barra de Navegação Inferior Mobile -->
-    <nav class="bottom-nav md:hidden" aria-label="Navegação principal">
+    <!-- Barra de Navegacao Inferior Mobile (4 abas) -->
+    <nav class="bottom-nav md:hidden" aria-label="Navegacao principal">
       <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
-        <button type="button" onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold text-slate-600 transition">
+        <button type="button" onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-slate-600 transition">
           <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
-          <span>Início</span>
+          <span>Inicio</span>
         </button>
-        <button type="button" onclick="navigateTo('historico')" data-nav="historico" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold text-slate-600 transition">
+        <button type="button" onclick="navigateTo('historico')" data-nav="historico" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-slate-600 transition">
           <i data-lucide="receipt-text" class="w-5 h-5 mb-0.5"></i>
-          <span>Histórico</span>
+          <span>Historico</span>
         </button>
-        <button type="button" onclick="navigateTo('categorias')" data-nav="categorias" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold text-slate-600 transition">
+        <button type="button" onclick="navigateTo('categorias_tipos')" data-nav="categorias_tipos" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-slate-600 transition">
           <i data-lucide="tags" class="w-5 h-5 mb-0.5"></i>
-          <span>Categorias</span>
+          <span>Cat. & Tipos</span>
         </button>
-        <button type="button" onclick="navigateTo('scanner')" data-nav="scanner" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold text-slate-600 transition">
+        <button type="button" onclick="navigateTo('scanner')" data-nav="scanner" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-slate-600 transition">
           <i data-lucide="scan-line" class="w-5 h-5 mb-0.5"></i>
           <span>Scanner</span>
         </button>
@@ -639,7 +676,7 @@
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h2 id="expense-modal-title" class="text-base font-bold text-slate-900">Novo Gasto</h2>
-          <p class="text-xs text-slate-500">Preencha manualmente ou use o comando de voz em português</p>
+          <p class="text-xs text-slate-500">Preencha manualmente ou use o comando de voz em portugues</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" id="voice-btn" onclick="toggleVoiceDictation()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center gap-1.5 transition">
@@ -668,7 +705,7 @@
 
         <div>
           <label for="expense-estabelecimento" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Estabelecimento *</label>
-          <input type="text" id="expense-estabelecimento" required placeholder="Ex.: Padaria Central, Uber, Farmácia..."
+          <input type="text" id="expense-estabelecimento" required placeholder="Ex.: Padaria Central, Uber, Farmacia..."
             class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
         </div>
 
@@ -715,7 +752,7 @@
         </div>
 
         <div>
-          <label for="expense-observacao" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Observação (Opcional)</label>
+          <label for="expense-observacao" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Observacao (Opcional)</label>
           <textarea id="expense-observacao" rows="2" placeholder="Detalhes adicionais..."
             class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white resize-none"></textarea>
         </div>
@@ -742,8 +779,8 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-500">Além de <strong>Pessoal</strong> e <strong>Profissional</strong>, crie tags como Reembolsável, Projeto X ou Família.</p>
-      <input type="text" id="new-custom-type-input" maxlength="24" placeholder="Ex.: Reembolsável, Viagem..."
+      <p class="text-xs text-slate-500">Alem de <strong>Pessoal</strong> e <strong>Profissional</strong>, crie tags como Reembolsavel, Projeto X ou Familia.</p>
+      <input type="text" id="new-custom-type-input" maxlength="24" placeholder="Ex.: Reembolsavel, Viagem..."
         class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
       <div class="flex justify-end gap-2">
         <button type="button" onclick="closeCustomTypeModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
@@ -752,13 +789,13 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL DE EXPORTAÇÃO (WEBVIEW-FRIENDLY + DOWNLOAD) ==================== -->
+  <!-- ==================== MODAL DE EXPORTACAO ==================== -->
   <div id="export-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-100 p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 class="text-base font-bold text-slate-900">Exportar Relatório</h3>
-          <p class="text-xs text-slate-500">Baixe seus gastos filtrados sem sair do aplicativo</p>
+          <h3 class="text-base font-bold text-slate-900">Exportar Relatorio</h3>
+          <p class="text-xs text-slate-500">Baixe seus gastos filtrados com formatacao limpa</p>
         </div>
         <button type="button" onclick="closeExportModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -807,10 +844,9 @@
         </button>
       </div>
 
-      <!-- Fallback visual/copiável caso o WebView do APK bloqueie "Save As" de blob/data URL -->
       <div id="export-fallback-box" class="hidden pt-2 border-t border-slate-100 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-semibold text-slate-600">Conteúdo pronto (caso o Save As do app bloqueie):</span>
+          <span class="text-[11px] font-semibold text-slate-600">Resumo pronto para copiar caso o app bloqueie o arquivo:</span>
           <button type="button" onclick="copyExportFallback()" class="text-[11px] font-bold text-emerald-700 hover:underline">Copiar texto</button>
         </div>
         <textarea id="export-fallback-text" rows="4" readonly class="w-full p-2 text-[11px] font-mono bg-slate-50 border border-slate-200 rounded-xl text-slate-700"></textarea>
@@ -826,7 +862,7 @@
     <img id="lightbox-img" src="" alt="Nota fiscal ampliada" class="max-w-full max-h-[88vh] rounded-xl object-contain" onclick="event.stopPropagation()" />
   </div>
 
-  <!-- ==================== CONTAINER DE NOTIFICAÇÕES (TOAST) ==================== -->
+  <!-- ==================== CONTAINER DE NOTIFICACOES ==================== -->
   <div id="toast-container"></div>
 
   <script>
@@ -839,11 +875,11 @@
     };
 
     const DEFAULT_CATEGORIES = [
-      { name: 'Alimentação', color: '#059669' },
+      { name: 'Alimentacao', color: '#059669' },
       { name: 'Transporte', color: '#0284c7' },
       { name: 'Moradia', color: '#7c3aed' },
-      { name: 'Saúde', color: '#e11d48' },
-      { name: 'Educação', color: '#d97706' },
+      { name: 'Saude', color: '#e11d48' },
+      { name: 'Educacao', color: '#d97706' },
       { name: 'Lazer', color: '#0d9488' },
       { name: 'Compras', color: '#4f46e5' },
       { name: 'Outros', color: '#64748b' }
@@ -853,11 +889,11 @@
 
     const SAMPLE_RECEIPTS = [
       {
-        estabelecimento: 'Supermercado Bom Preço',
+        estabelecimento: 'Supermercado Bom Preco',
         valor: 184.90,
-        categoria: 'Alimentação',
+        categoria: 'Alimentacao',
         tipo: 'Pessoal',
-        observacao: 'Feira semanal, laticínios e hortifrúti',
+        observacao: 'Feira semanal, laticinios e hortifruti',
         image: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="420" height="560" viewBox="0 0 420 560"><rect width="420" height="560" rx="16" fill="#fffbeb"/><rect x="24" y="24" width="372" height="512" rx="10" fill="#ffffff" stroke="#fde68a" stroke-width="2"/><text x="210" y="70" font-family="monospace" font-size="18" font-weight="bold" text-anchor="middle" fill="#1e293b">SUPERMERCADO BOM PRECO</text><text x="210" y="94" font-family="monospace" font-size="12" text-anchor="middle" fill="#64748b">CNPJ 12.345.678/0001-90</text><line x1="44" y1="116" x2="376" y2="116" stroke="#cbd5e1" stroke-dasharray="4 4"/><text x="48" y="150" font-family="monospace" font-size="13" fill="#334155">ARROZ INTEGRAL 5KG</text><text x="372" y="150" font-family="monospace" font-size="13" text-anchor="end" fill="#0f172a">32,90</text><text x="48" y="182" font-family="monospace" font-size="13" fill="#334155">FRUTAS E VERDURAS</text><text x="372" y="182" font-family="monospace" font-size="13" text-anchor="end" fill="#0f172a">64,00</text><text x="48" y="214" font-family="monospace" font-size="13" fill="#334155">LEITE / QUEIJOS / IOGURTE</text><text x="372" y="214" font-family="monospace" font-size="13" text-anchor="end" fill="#0f172a">58,00</text><text x="48" y="246" font-family="monospace" font-size="13" fill="#334155">PAES E PADARIA</text><text x="372" y="246" font-family="monospace" font-size="13" text-anchor="end" fill="#0f172a">30,00</text><line x1="44" y1="276" x2="376" y2="276" stroke="#cbd5e1" stroke-dasharray="4 4"/><text x="48" y="314" font-family="monospace" font-size="16" font-weight="bold" fill="#065f46">TOTAL R$</text><text x="372" y="314" font-family="monospace" font-size="16" font-weight="bold" text-anchor="end" fill="#065f46">184,90</text></svg>')
       },
       {
@@ -869,11 +905,11 @@
         image: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="420" height="560" viewBox="0 0 420 560"><rect width="420" height="560" rx="16" fill="#f0f9ff"/><rect x="24" y="24" width="372" height="512" rx="10" fill="#ffffff" stroke="#bae6fd" stroke-width="2"/><text x="210" y="70" font-family="monospace" font-size="18" font-weight="bold" text-anchor="middle" fill="#0f172a">AUTO POSTO HORIZONTE</text><text x="210" y="94" font-family="monospace" font-size="12" text-anchor="middle" fill="#64748b">CUPOM FISCAL ELETRONICO</text><line x1="44" y1="116" x2="376" y2="116" stroke="#cbd5e1" stroke-dasharray="4 4"/><text x="48" y="156" font-family="monospace" font-size="13" fill="#334155">GASOLINA COMUM (35,00L)</text><text x="372" y="156" font-family="monospace" font-size="13" text-anchor="end" fill="#0f172a">210,00</text><line x1="44" y1="200" x2="376" y2="200" stroke="#cbd5e1" stroke-dasharray="4 4"/><text x="48" y="240" font-family="monospace" font-size="16" font-weight="bold" fill="#0369a1">TOTAL R$</text><text x="372" y="240" font-family="monospace" font-size="16" font-weight="bold" text-anchor="end" fill="#0369a1">210,00</text></svg>')
       },
       {
-        estabelecimento: 'Papelaria & Escritório Central',
+        estabelecimento: 'Papelaria & Escritorio Central',
         valor: 96.50,
         categoria: 'Compras',
         tipo: 'Profissional',
-        observacao: 'Cadernos, tintas e material de escritório',
+        observacao: 'Cadernos, tintas e material de escritorio',
         image: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="420" height="560" viewBox="0 0 420 560"><rect width="420" height="560" rx="16" fill="#eef2ff"/><rect x="24" y="24" width="372" height="512" rx="10" fill="#ffffff" stroke="#c7d2fe" stroke-width="2"/><text x="210" y="70" font-family="monospace" font-size="17" font-weight="bold" text-anchor="middle" fill="#1e293b">PAPELARIA ESCRITORIO CENTRAL</text><text x="210" y="94" font-family="monospace" font-size="12" text-anchor="middle" fill="#64748b">COMPROVANTE DE VENDA</text><line x1="44" y1="116" x2="376" y2="116" stroke="#cbd5e1" stroke-dasharray="4 4"/><text x="48" y="154" font-family="monospace" font-size="13" fill="#334155">RESMA PAPEL A4 + CANETAS</text><text x="372" y="154" font-family="monospace" font-size="13" text-anchor="end" fill="#0f172a">96,50</text><line x1="44" y1="196" x2="376" y2="196" stroke="#cbd5e1" stroke-dasharray="4 4"/><text x="48" y="236" font-family="monospace" font-size="16" font-weight="bold" fill="#4338ca">TOTAL R$</text><text x="372" y="236" font-family="monospace" font-size="16" font-weight="bold" text-anchor="end" fill="#4338ca">96,50</text></svg>')
       }
     ];
@@ -929,9 +965,25 @@
         .replace(/"/g, '&quot;');
     }
 
+    // Sanitiza strings para PDF (jsPDF padrao usa WinAnsi/Latin1; evita caracteres como '•' ou '—' virarem 'ï¿½')
+    function pdfText(str) {
+      return String(str ?? '')
+        .replace(/[•·]/g, '-')
+        .replace(/[—–]/g, '-')
+        .replace(/[^ -ÿ]/g, '');
+    }
+
     function formatBRL(value) {
       const num = Number(value) || 0;
       return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatBRLPdf(value) {
+      const num = Number(value) || 0;
+      const fixed = Math.abs(num).toFixed(2).replace('.', ',');
+      const parts = fixed.split(',');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return `${num < 0 ? '-' : ''}R$ ${parts.join(',')}`;
     }
 
     function formatDateBR(isoDate) {
@@ -1063,18 +1115,18 @@
         });
 
         if (res.status === 404) {
-          showAuthError('Rota /api/auth não encontrada. Verifique se o deploy na Vercel possui a pasta api/auth.js ou use o Modo Demonstração Offline.');
+          showAuthError('Rota /api/auth nao encontrada. Verifique se o deploy na Vercel possui a pasta api/auth.js ou use o Modo Demonstracao Offline.');
           return;
         }
 
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          showAuthError(data.error || data.msg || data.error_description || 'Falha na autenticação.');
+          showAuthError(data.error || data.msg || data.error_description || 'Falha na autenticacao.');
           return;
         }
 
         if (mode === 'signup' && !data.access_token) {
-          showAuthInfo('Conta criada! Verifique seu e-mail para confirmar ou faça login caso a confirmação esteja desativada.');
+          showAuthInfo('Conta criada! Verifique seu e-mail para confirmar ou faca login caso a confirmacao esteja desativada.');
           switchAuthTab('login');
           return;
         }
@@ -1092,7 +1144,7 @@
         launchApp();
         await syncExpenses(false);
       } catch (err) {
-        showAuthError('Não foi possível conectar ao servidor /api/auth. Verifique sua conexão ou use o Modo Demonstração Offline.');
+        showAuthError('Nao foi possivel conectar ao servidor /api/auth. Verifique sua conexao ou use o Modo Demonstracao Offline.');
       } finally {
         btn.disabled = false;
         btn.classList.remove('opacity-70');
@@ -1107,16 +1159,16 @@
       if (!state.expenses.length) {
         const today = todayISO();
         state.expenses = [
-          { id: 'demo-1', estabelecimento: 'Supermercado Central', valor: 248.50, categoria: 'Alimentação', tipo: 'Pessoal', data: today, origem: 'Manual', observacao: 'Compras da semana' },
-          { id: 'demo-2', estabelecimento: 'Coworking & Café', valor: 89.00, categoria: 'Compras', tipo: 'Profissional', data: today, origem: 'Voz', observacao: 'Reunião com cliente' },
-          { id: 'demo-3', estabelecimento: 'Posto Rota Sul', valor: 165.00, categoria: 'Transporte', tipo: 'Profissional', data: today, origem: 'Nota Fiscal', observacao: 'Deslocamento técnico' }
+          { id: 'demo-1', estabelecimento: 'Supermercado Central', valor: 248.50, categoria: 'Alimentacao', tipo: 'Pessoal', data: today, origem: 'Manual', observacao: 'Compras da semana' },
+          { id: 'demo-2', estabelecimento: 'Coworking & Cafe', valor: 89.00, categoria: 'Compras', tipo: 'Profissional', data: today, origem: 'Voz', observacao: 'Reuniao com cliente' },
+          { id: 'demo-3', estabelecimento: 'Posto Rota Sul', valor: 165.00, categoria: 'Transporte', tipo: 'Profissional', data: today, origem: 'Nota Fiscal', observacao: 'Deslocamento tecnico' }
         ];
         localStorage.setItem(STORAGE_KEYS.EXPENSES_CACHE, JSON.stringify(state.expenses));
       }
 
       launchApp();
       renderAll();
-      showToast('Modo Demonstração ativo (dados locais).', 'info');
+      showToast('Modo Demonstracao ativo (dados locais).', 'info');
     }
 
     function logoutUser() {
@@ -1150,7 +1202,7 @@
       if (state.isDemo) {
         badge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Demo';
-        userLabel.textContent = 'Modo Demonstração • Local';
+        userLabel.textContent = 'Modo Demonstracao • Local';
       } else {
         badge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Nuvem';
@@ -1172,9 +1224,9 @@
       }
       const res = await fetch(path, { ...options, headers });
       if (res.status === 401 && !state.isDemo) {
-        showToast('Sessão expirada. Faça login novamente.', 'error');
+        showToast('Sessao expirada. Faca login novamente.', 'error');
         logoutUser();
-        throw new Error('Sessão expirada');
+        throw new Error('Sessao expirada');
       }
       return res;
     }
@@ -1210,7 +1262,7 @@
 
     function navigateTo(view) {
       state.activeView = view;
-      ['dashboard', 'historico', 'categorias', 'scanner'].forEach(v => {
+      ['dashboard', 'historico', 'categorias_tipos', 'scanner'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.toggle('hidden', v !== view);
       });
@@ -1222,11 +1274,11 @@
       document.querySelectorAll('.desktop-nav-btn').forEach(btn => {
         const active = btn.dataset.nav === view;
         btn.className = active
-          ? 'desktop-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white text-emerald-700 shadow-xs'
-          : 'desktop-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+          ? 'desktop-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white text-emerald-700 shadow-xs'
+          : 'desktop-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
       });
 
-      if (view === 'categorias') renderCategoriesView();
+      if (view === 'categorias_tipos') renderCategoriesAndTypesView();
       if (view === 'dashboard') updateCharts();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       lucide.createIcons();
@@ -1343,7 +1395,7 @@
 
       const expCat = document.getElementById('expense-categoria');
       if (expCat) {
-        const current = expCat.value || 'Alimentação';
+        const current = expCat.value || catNames[0];
         expCat.innerHTML = catNames.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
         expCat.value = catNames.includes(current) ? current : catNames[0];
       }
@@ -1414,14 +1466,10 @@
       document.getElementById('custom-type-modal').classList.add('hidden');
     }
 
-    function saveCustomType() {
-      const input = document.getElementById('new-custom-type-input');
-      const raw = (input.value || '').trim();
-      if (!raw) {
-        showToast('Digite o nome do novo tipo.', 'error');
-        return;
-      }
-      const formatted = raw.charAt(0).toUpperCase() + raw.slice(1);
+    function addTypeInternal(rawName) {
+      const clean = String(rawName || '').trim();
+      if (!clean) return { ok: false, error: 'Digite o nome do tipo de gasto.' };
+      const formatted = clean.charAt(0).toUpperCase() + clean.slice(1);
       const exists = getAllExpenseTypes().some(t => t.toLowerCase() === formatted.toLowerCase());
       if (!exists) {
         state.customTypes.push(formatted);
@@ -1429,9 +1477,45 @@
       }
       document.getElementById('expense-tipo').value = formatted;
       populateSelects();
-      closeCustomTypeModal();
+      renderCategoriesAndTypesView();
       renderAll();
-      showToast(`Tipo "${formatted}" disponível!`, 'success');
+      return { ok: true, name: formatted };
+    }
+
+    function saveCustomType() {
+      const input = document.getElementById('new-custom-type-input');
+      const res = addTypeInternal(input.value);
+      if (!res.ok) {
+        showToast(res.error, 'error');
+        return;
+      }
+      closeCustomTypeModal();
+      showToast(`Tipo "${res.name}" adicionado!`, 'success');
+    }
+
+    function handleCreateTypeFromTab(e) {
+      e.preventDefault();
+      const input = document.getElementById('tab-new-type-name');
+      const res = addTypeInternal(input.value);
+      if (!res.ok) {
+        showToast(res.error, 'error');
+        return;
+      }
+      input.value = '';
+      showToast(`Tipo "${res.name}" criado!`, 'success');
+    }
+
+    function deleteCustomType(typeName) {
+      if (!confirm(`Remover o tipo personalizado "${typeName}"?`)) return;
+      state.customTypes = state.customTypes.filter(t => t.toLowerCase() !== String(typeName).toLowerCase());
+      saveCustomTypes();
+      if (document.getElementById('expense-tipo').value.toLowerCase() === String(typeName).toLowerCase()) {
+        document.getElementById('expense-tipo').value = 'Pessoal';
+      }
+      populateSelects();
+      renderCategoriesAndTypesView();
+      renderAll();
+      showToast(`Tipo "${typeName}" removido.`, 'info');
     }
 
     function renderAll() {
@@ -1461,7 +1545,7 @@
       const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
 
       document.getElementById('kpi-total').textContent = formatBRL(total);
-      document.getElementById('kpi-total-sub').textContent = `${list.length} ${list.length === 1 ? 'lançamento' : 'lançamentos'}`;
+      document.getElementById('kpi-total-sub').textContent = `${list.length} ${list.length === 1 ? 'lancamento' : 'lancamentos'}`;
 
       document.getElementById('kpi-pessoal').textContent = formatBRL(pessoal);
       document.getElementById('kpi-pessoal-sub').textContent = total > 0 ? `${((pessoal / total) * 100).toFixed(1)}% do total` : '0% do total';
@@ -1488,7 +1572,7 @@
 
       const keys = Object.keys(totals);
       if (!keys.length) {
-        container.innerHTML = `<span class="text-xs text-slate-400">Nenhum gasto no período selecionado.</span>`;
+        container.innerHTML = `<span class="text-xs text-slate-400">Nenhum gasto no periodo selecionado.</span>`;
         return;
       }
 
@@ -1522,7 +1606,7 @@
         container.innerHTML = `
           <div class="p-8 text-center text-slate-400 text-xs">
             <p class="font-medium text-slate-600 mb-1">Nenhum gasto encontrado</p>
-            <p>Toque em <strong>Novo Gasto</strong> para registrar seu primeiro lançamento.</p>
+            <p>Toque em <strong>Novo Gasto</strong> para registrar seu primeiro lancamento.</p>
           </div>
         `;
         return;
@@ -1555,8 +1639,8 @@
       const cards = document.getElementById('history-mobile-cards');
 
       if (!items.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-xs text-slate-400">Nenhum lançamento corresponde aos filtros atuais.</td></tr>`;
-        cards.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200">Nenhum lançamento encontrado.</div>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-xs text-slate-400">Nenhum lancamento corresponde aos filtros atuais.</td></tr>`;
+        cards.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200">Nenhum lancamento encontrado.</div>`;
         return;
       }
 
@@ -1741,22 +1825,22 @@
       renderColorSwatches();
     }
 
-    function renderCategoriesView() {
+    function renderCategoriesAndTypesView() {
       renderColorSwatches();
       const grid = document.getElementById('categories-list-grid');
       const badge = document.getElementById('categories-count-badge');
-      badge.textContent = `${state.categories.length} ${state.categories.length === 1 ? 'categoria' : 'categorias'}`;
+      badge.textContent = `${state.categories.length}`;
 
       grid.innerHTML = state.categories.map(cat => {
         const count = state.expenses.filter(e => String(e.categoria || '').toLowerCase() === cat.name.toLowerCase()).length;
         const isProtected = cat.name.toLowerCase() === 'outros';
         return `
-          <div class="p-3.5 rounded-2xl border border-slate-200/90 bg-slate-50/60 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="w-4 h-4 rounded-full shrink-0" style="background-color:${cat.color}"></span>
+          <div class="p-3 rounded-2xl border border-slate-200/90 bg-slate-50/70 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color:${cat.color}"></span>
               <div class="min-w-0">
-                <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(cat.name)}</p>
-                <p class="text-[11px] text-slate-500">${count} ${count === 1 ? 'gasto' : 'gastos'}</p>
+                <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(cat.name)}</p>
+                <p class="text-[10px] text-slate-500">${count} ${count === 1 ? 'gasto' : 'gastos'}</p>
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -1772,6 +1856,30 @@
           </div>
         `;
       }).join('');
+
+      const typesGrid = document.getElementById('types-list-grid');
+      const typesBadge = document.getElementById('types-count-badge');
+      const allTypes = getAllExpenseTypes();
+      typesBadge.textContent = `${allTypes.length}`;
+
+      typesGrid.innerHTML = allTypes.map(tipo => {
+        const isBase = ['pessoal', 'profissional'].includes(tipo.toLowerCase());
+        const count = state.expenses.filter(e => String(e.tipo || 'Pessoal').toLowerCase() === tipo.toLowerCase()).length;
+        return `
+          <div class="p-3 rounded-2xl border border-slate-200/90 bg-slate-50/70 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(tipo)}</p>
+              <p class="text-[10px] text-slate-500">${isBase ? 'Tipo padrao' : 'Tipo personalizado'} • ${count} ${count === 1 ? 'gasto' : 'gastos'}</p>
+            </div>
+            ${!isBase ? `
+              <button type="button" onclick="deleteCustomType('${escapeHtml(tipo)}')" title="Remover tipo" class="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
       lucide.createIcons();
     }
 
@@ -1781,12 +1889,12 @@
       const formatted = clean.charAt(0).toUpperCase() + clean.slice(1);
       const exists = state.categories.some(c => c.name.toLowerCase() === formatted.toLowerCase());
       if (exists) {
-        return { ok: false, error: `A categoria "${formatted}" já existe.` };
+        return { ok: false, error: `A categoria "${formatted}" ja existe.` };
       }
       state.categories.push({ name: formatted, color });
       saveCategories();
       populateSelects();
-      renderCategoriesView();
+      renderCategoriesAndTypesView();
       return { ok: true, name: formatted };
     }
 
@@ -1851,13 +1959,13 @@
       }
 
       populateSelects();
-      renderCategoriesView();
+      renderCategoriesAndTypesView();
       renderAll();
       showToast(`Categoria atualizada para "${nextName}".`, 'success');
     }
 
     async function deleteCategory(catName) {
-      if (!confirm(`Excluir a categoria "${catName}"? Os gastos vinculados passarão para "Outros".`)) return;
+      if (!confirm(`Excluir a categoria "${catName}"? Os gastos vinculados passarao para "Outros".`)) return;
       state.categories = state.categories.filter(c => c.name !== catName);
       saveCategories();
 
@@ -1878,7 +1986,7 @@
       }
 
       populateSelects();
-      renderCategoriesView();
+      renderCategoriesAndTypesView();
       renderAll();
       showToast(`Categoria "${catName}" removida.`, 'info');
     }
@@ -1904,7 +2012,7 @@
         document.getElementById('expense-estabelecimento').value = '';
         document.getElementById('expense-valor').value = '';
         document.getElementById('expense-data').value = todayISO();
-        document.getElementById('expense-categoria').value = state.categories[0]?.name || 'Alimentação';
+        document.getElementById('expense-categoria').value = state.categories[0]?.name || 'Alimentacao';
         document.getElementById('expense-tipo').value = 'Pessoal';
         document.getElementById('expense-origem').value = 'Manual';
         document.getElementById('expense-observacao').value = '';
@@ -1940,7 +2048,7 @@
       };
 
       if (!payload.estabelecimento || !(payload.valor > 0)) {
-        showToast('Preencha estabelecimento e valor válido.', 'error');
+        showToast('Preencha estabelecimento e valor valido.', 'error');
         return;
       }
 
@@ -2006,12 +2114,13 @@
         state.expenses = state.expenses.filter(item => String(item.id) !== String(id));
         localStorage.setItem(STORAGE_KEYS.EXPENSES_CACHE, JSON.stringify(state.expenses));
         renderAll();
-        showToast('Gasto excluído.', 'info');
+        showToast('Gasto excluido.', 'info');
       } catch (err) {
         showToast(err.message || 'Falha ao excluir.', 'error');
       }
     }
 
+    // ==================== COMANDO DE VOZ (PT-BR) ====================
     function toggleVoiceDictation() {
       if (state.isRecording) {
         stopVoiceDictation();
@@ -2020,7 +2129,7 @@
 
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
-        showToast('Comando de voz não suportado neste WebView.', 'error');
+        showToast('Voz nao suportada neste WebView. Preencha os campos manualmente.', 'error');
         return;
       }
 
@@ -2049,7 +2158,7 @@
       };
 
       recognition.onerror = (event) => {
-        showToast(`Erro no microfone: ${event.error || 'tente novamente'}`, 'error');
+        showToast(`Microfone: ${event.error || 'permissao negada ou indisponivel'}`, 'error');
         stopVoiceDictation();
       };
 
@@ -2082,6 +2191,7 @@
       const text = rawText.trim();
       const lower = text.toLowerCase();
 
+      // Suporta numeros como "45", "45,50", "45.50" ou "quarenta e cinco"
       const valMatch = lower.match(/(\d+(?:[.,]\d{1,2})?)/);
       if (valMatch) {
         const num = parseFloat(valMatch[1].replace(',', '.'));
@@ -2094,6 +2204,13 @@
         selectExpenseTipo('Profissional');
       } else if (lower.includes('pessoal')) {
         selectExpenseTipo('Pessoal');
+      } else {
+        for (const t of getAllExpenseTypes()) {
+          if (lower.includes(t.toLowerCase())) {
+            selectExpenseTipo(t);
+            break;
+          }
+        }
       }
 
       const catSelect = document.getElementById('expense-categoria');
@@ -2116,7 +2233,7 @@
       }
 
       document.getElementById('expense-origem').value = 'Voz';
-      showToast('Campos preenchidos por voz!', 'success');
+      showToast('Campos preenchidos por voz! Confira e toque em Salvar Gasto.', 'success');
     }
 
     function loadSampleReceipt(idx) {
@@ -2296,41 +2413,50 @@
       if (!jsPDFConstructor) return null;
       const doc = new jsPDFConstructor({ orientation: 'portrait', unit: 'pt', format: 'a4' });
 
+      const pageW = doc.internal.pageSize.getWidth();
       doc.setFillColor(5, 150, 105);
-      doc.rect(0, 0, doc.internal.pageSize.getWidth(), 72, 'F');
+      doc.rect(0, 0, pageW, 74, 'F');
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(17);
       doc.setFont('helvetica', 'bold');
-      doc.text('FinanControl — Relatorio de Gastos', 40, 36);
+      doc.text(pdfText('FinanControl - Relatorio de Gastos'), 36, 35);
 
-      doc.setFontSize(10);
+      doc.setFontSize(9.5);
       doc.setFont('helvetica', 'normal');
-      doc.text(`Gerado em: ${formatDateBR(stamp)} • Registros: ${rows.length} • Total: ${formatBRL(total)}`, 40, 56);
+      const subtitle = pdfText(`Gerado em: ${formatDateBR(stamp)}  |  Registros: ${rows.length}  |  Total: ${formatBRLPdf(total)}`);
+      doc.text(subtitle, 36, 56);
 
       const tableRows = rows.map(r => [
-        formatDateBR(r.data),
-        String(r.estabelecimento || ''),
-        String(r.categoria || 'Outros'),
-        String(r.tipo || 'Pessoal'),
-        formatBRL(r.valor)
+        pdfText(formatDateBR(r.data)),
+        pdfText(r.estabelecimento || ''),
+        pdfText(r.categoria || 'Outros'),
+        pdfText(r.tipo || 'Pessoal'),
+        pdfText(formatBRLPdf(r.valor))
       ]);
 
       if (typeof doc.autoTable === 'function') {
         doc.autoTable({
-          startY: 92,
+          startY: 90,
+          margin: { left: 36, right: 36 },
           head: [['Data', 'Estabelecimento', 'Categoria', 'Tipo', 'Valor']],
           body: tableRows,
           theme: 'striped',
-          headStyles: { fillColor: [5, 150, 105], textColor: 255, fontSize: 10 },
-          styles: { fontSize: 9, cellPadding: 6 },
-          columnStyles: { 4: { halign: 'right', fontStyle: 'bold' } }
+          headStyles: { fillColor: [5, 150, 105], textColor: 255, fontSize: 9.5, fontStyle: 'bold' },
+          styles: { fontSize: 9, cellPadding: 6, overflow: 'linebreak' },
+          columnStyles: {
+            0: { cellWidth: 72 },
+            1: { cellWidth: 'auto' },
+            2: { cellWidth: 95 },
+            3: { cellWidth: 85 },
+            4: { cellWidth: 88, halign: 'right', fontStyle: 'bold' }
+          }
         });
       } else {
-        let y = 100;
+        let y = 98;
         doc.setTextColor(15, 23, 42);
         tableRows.forEach(tr => {
-          if (y > 760) { doc.addPage(); y = 50; }
-          doc.text(`${tr[0]} | ${tr[1]} | ${tr[2]} | ${tr[3]} | ${tr[4]}`, 40, y);
+          if (y > 760) { doc.addPage(); y = 48; }
+          doc.text(`${tr[0]} | ${tr[1]} | ${tr[2]} | ${tr[3]} | ${tr[4]}`, 36, y);
           y += 18;
         });
       }
@@ -2340,7 +2466,7 @@
     function exportFilteredData(format) {
       const rows = getExportRows();
       if (!rows.length) {
-        showToast('Não há gastos nos filtros escolhidos para exportar.', 'error');
+        showToast('Nao ha gastos nos filtros escolhidos para exportar.', 'error');
         return;
       }
 
@@ -2368,7 +2494,7 @@
         const blob = new Blob(['\uFEFF' + csvString], { type: 'text/csv;charset=utf-8;' });
         triggerFileDownload(blob, `financontrol-gastos-${stamp}.csv`, csvString);
         showExportFallback(csvString);
-        showToast(`CSV gerado (${rows.length} registros). Se o "Save As" pedir nome, digite financontrol-gastos-${stamp}.csv.`, 'success');
+        showToast(`CSV gerado (${rows.length} registros).`, 'success');
         return;
       }
 
@@ -2390,14 +2516,14 @@
       if (format === 'pdf') {
         try {
           const doc = buildPdfDoc(rows, total, stamp);
-          if (!doc) throw new Error('Biblioteca PDF indisponível.');
+          if (!doc) throw new Error('Biblioteca PDF indisponivel.');
           const pdfBlob = doc.output('blob');
           const summaryText = rows.map(r => `${formatDateBR(r.data)} - ${r.estabelecimento} (${r.categoria} / ${r.tipo}): ${formatBRL(r.valor)}`).join('\n') + `\nTotal: ${formatBRL(total)}`;
           triggerFileDownload(pdfBlob, `financontrol-relatorio-${stamp}.pdf`, summaryText);
           showExportFallback(summaryText);
-          showToast('PDF gerado! Se o "Save As" pedir nome, digite financontrol-relatorio-' + stamp + '.pdf.', 'success');
+          showToast('PDF gerado com formatacao limpa!', 'success');
         } catch (err) {
-          showToast('Não foi possível gerar o PDF agora. Use CSV ou copie o resumo.', 'error');
+          showToast('Nao foi possivel gerar o PDF agora.', 'error');
         }
       }
     }
