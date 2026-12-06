@@ -679,17 +679,9 @@
           <p class="text-xs text-slate-500">Preencha manualmente ou use o comando de voz em portugues</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="voice-btn"
-            onpointerdown="startHoldVoiceDictation(event)"
-            onpointerup="stopHoldVoiceDictation(event)"
-            onpointercancel="stopHoldVoiceDictation(event)"
-            onpointerleave="stopHoldVoiceDictation(event)"
-            oncontextmenu="event.preventDefault()"
-            title="Segure para ditar (pt-BR)"
-            style="touch-action: none; user-select: none; -webkit-user-select: none;"
-            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 shadow-xs flex items-center gap-1.5 transition">
+          <button type="button" id="voice-btn" onclick="toggleVoiceDictation()" title="Comando de voz (pt-BR)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 shadow-xs flex items-center gap-1.5 transition">
             <i id="voice-icon" data-lucide="mic" class="w-3.5 h-3.5"></i>
-            <span id="voice-label">Segure p/ Falar</span>
+            <span id="voice-label">Ditar Voz</span>
           </button>
           <button type="button" onclick="closeExpenseModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
             <i data-lucide="x" class="w-5 h-5"></i>
@@ -700,9 +692,9 @@
       <div id="voice-feedback-box" class="hidden mx-5 mt-3 p-3 rounded-xl bg-slate-900 text-white text-xs space-y-1">
         <div class="flex items-center justify-between">
           <span class="font-semibold text-emerald-400 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> Segurando para captar voz... (solte para concluir)
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> Ouvindo comando de voz...
           </span>
-          <span class="text-[10px] text-slate-400">Ex.: "Gastei 50 reais no Supermercado Queiroz, alimentacao, pessoal"</span>
+          <span class="text-[10px] text-slate-400">Ex.: "Mercado 45 reais pessoal"</span>
         </div>
         <p id="voice-transcript" class="text-slate-200 italic">Fale agora...</p>
       </div>
@@ -2128,84 +2120,13 @@
       }
     }
 
-    // ==================== COMANDO DE VOZ (SEGURAR PARA CAPTAR + PARSER ESTRUTURADO) ====================
-    let voiceHoldTimer = null;
-    let voiceLastTranscript = '';
-    let voiceHasProcessed = false;
-
-    function normalizeForMatch(str) {
-      return String(str || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .trim();
-    }
-
-    function titleCasePT(str) {
-      const minorWords = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'no', 'na', 'nos', 'nas', 'ao', 'aos']);
-      return String(str || '')
-        .toLowerCase()
-        .split(/\s+/)
-        .filter(Boolean)
-        .map((w, idx) => {
-          if (idx > 0 && minorWords.has(w)) return w;
-          return w.charAt(0).toUpperCase() + w.slice(1);
-        })
-        .join(' ');
-    }
-
-    function extractValorFromSpeech(lowerText) {
-      // Prioriza numero acompanhado de reais/r$/centavos
-      const currencyMatch = lowerText.match(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})|\d+(?:[.,]\d{1,2})?)\s*(?:reais|real|rs)?/i);
-      if (currencyMatch && currencyMatch[1]) {
-        let rawNum = currencyMatch[1];
-        if (rawNum.includes(',') && rawNum.includes('.')) {
-          rawNum = rawNum.replace(/\./g, '').replace(',', '.');
-        } else if (rawNum.includes(',')) {
-          rawNum = rawNum.replace(',', '.');
-        } else if (/^\d{1,3}\.\d{3}$/.test(rawNum)) {
-          rawNum = rawNum.replace(/\./g, '');
-        }
-        const parsed = parseFloat(rawNum);
-        if (!isNaN(parsed) && parsed > 0) return parsed;
-      }
-
-      // Numeros simples por extenso mais comuns em comandos rapidos
-      const wordMap = {
-        'um': 1, 'uma': 1, 'dois': 2, 'duas': 2, 'tres': 3, 'quatro': 4, 'cinco': 5,
-        'seis': 6, 'sete': 7, 'oito': 8, 'nove': 9, 'dez': 10, 'onze': 11, 'doze': 12,
-        'treze': 13, 'quatorze': 14, 'catorze': 14, 'quinze': 15, 'dezesseis': 16,
-        'dezessete': 17, 'dezoito': 18, 'dezenove': 19, 'vinte': 20, 'trinta': 30,
-        'quarenta': 40, 'cinquenta': 50, 'sessenta': 60, 'setenta': 70, 'oitenta': 80,
-        'noventa': 90, 'cem': 100, 'cento': 100, 'duzentos': 200, 'trezentos': 300,
-        'quatrocentos': 400, 'quinhentos': 500, 'mil': 1000
-      };
-      const tokens = normalizeForMatch(lowerText).split(/[^a-z0-9]+/).filter(Boolean);
-      let totalWords = 0;
-      let foundWord = false;
-      for (const tok of tokens) {
-        if (tok === 'e' || tok === 'reais' || tok === 'real') continue;
-        if (wordMap[tok] !== undefined) {
-          const v = wordMap[tok];
-          if (v === 1000) {
-            totalWords = (totalWords || 1) * 1000;
-          } else {
-            totalWords += v;
-          }
-          foundWord = true;
-        } else if (foundWord) {
-          break;
-        }
-      }
-      return foundWord && totalWords > 0 ? totalWords : null;
-    }
-
+    // ==================== COMANDO DE VOZ (PT-BR) + FALLBACK ====================
     function openVoiceQuickPrompt() {
       const box = document.getElementById('voice-feedback-box');
       const transcript = document.getElementById('voice-transcript');
       if (box) box.classList.remove('hidden');
       const spoken = prompt(
-        'Digite ou dite pelo teclado o comando (ex.: "Eu gastei 50 reais no Supermercado Queiroz, cadastrei como alimentacao e tipo de gasto pessoal"):',
+        'Digite ou cole o comando falado (ex.: "Mercado 45 reais pessoal" ou "Uber 28,50 profissional"):',
         ''
       );
       if (spoken && spoken.trim()) {
@@ -2216,234 +2137,120 @@
       }
     }
 
-    function startHoldVoiceDictation(e) {
-      if (e) e.preventDefault();
-      if (state.isRecording) return;
+    function toggleVoiceDictation() {
+      if (state.isRecording) {
+        stopVoiceDictation();
+        return;
+      }
 
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || window.mozSpeechRecognition || window.msSpeechRecognition;
       if (!SpeechRecognition) {
-        showToast('Microfone nativo indisponivel neste APK. Use o ditado rapido.', 'info');
+        showToast('Microfone nativo indisponivel neste APK. Use o ditado rapido por texto.', 'info');
         openVoiceQuickPrompt();
         return;
       }
 
-      voiceLastTranscript = '';
-      voiceHasProcessed = false;
-      state.isRecording = true;
-
-      const btn = document.getElementById('voice-btn');
-      const lbl = document.getElementById('voice-label');
-      const box = document.getElementById('voice-feedback-box');
-      const transcriptEl = document.getElementById('voice-transcript');
-
-      if (btn) btn.classList.add('recording-pulse', 'bg-red-600', 'text-white', 'border-red-700');
-      if (lbl) lbl.textContent = 'Solte p/ Enviar';
-      if (box) box.classList.remove('hidden');
-      if (transcriptEl) transcriptEl.textContent = 'Segurando... fale agora com calma.';
-
       const recognition = new SpeechRecognition();
       recognition.lang = 'pt-BR';
-      recognition.continuous = true;
       recognition.interimResults = true;
       recognition.maxAlternatives = 1;
+
       state.recognition = recognition;
+      state.isRecording = true;
+
+      document.getElementById('voice-btn').classList.add('recording-pulse', 'bg-red-50', 'text-red-700', 'border-red-300');
+      document.getElementById('voice-label').textContent = 'Parar';
+      document.getElementById('voice-feedback-box').classList.remove('hidden');
+      document.getElementById('voice-transcript').textContent = 'Fale o local, valor e tipo...';
 
       recognition.onresult = (event) => {
-        let full = '';
+        let transcript = '';
         for (let i = 0; i < event.results.length; i++) {
-          full += event.results[i][0].transcript + ' ';
+          transcript += event.results[i][0].transcript;
         }
-        voiceLastTranscript = full.trim();
-        if (transcriptEl && voiceLastTranscript) {
-          transcriptEl.textContent = `"${voiceLastTranscript}"`;
+        document.getElementById('voice-transcript').textContent = `"${transcript}"`;
+        if (event.results[event.results.length - 1].isFinal) {
+          parseVoiceCommand(transcript);
         }
       };
 
       recognition.onerror = (event) => {
-        if (event.error !== 'aborted' && event.error !== 'no-speech') {
-          showToast(`Microfone: ${event.error}`, 'error');
-        }
+        showToast(`Microfone: ${event.error || 'permissao negada ou indisponivel'}`, 'error');
+        stopVoiceDictation();
       };
 
       recognition.onend = () => {
-        if (!voiceHasProcessed && voiceLastTranscript) {
-          voiceHasProcessed = true;
-          parseVoiceCommand(voiceLastTranscript);
-        }
-        resetVoiceHoldUI();
+        stopVoiceDictation();
       };
 
       try {
         recognition.start();
       } catch {
-        resetVoiceHoldUI();
+        stopVoiceDictation();
       }
     }
 
-    function stopHoldVoiceDictation(e) {
-      if (!state.isRecording && !state.recognition) return;
-      if (e) e.preventDefault();
+    function stopVoiceDictation() {
       state.isRecording = false;
-
-      if (voiceHoldTimer) {
-        clearTimeout(voiceHoldTimer);
-        voiceHoldTimer = null;
+      if (state.recognition) {
+        try { state.recognition.stop(); } catch {}
+        state.recognition = null;
       }
-
-      const rec = state.recognition;
-      state.recognition = null;
-
-      if (rec) {
-        try { rec.stop(); } catch {}
-      }
-
-      // Garante processamento mesmo se onend demorar ou nao disparar no WebView
-      voiceHoldTimer = setTimeout(() => {
-        if (!voiceHasProcessed && voiceLastTranscript) {
-          voiceHasProcessed = true;
-          parseVoiceCommand(voiceLastTranscript);
-        }
-        resetVoiceHoldUI();
-      }, 280);
-    }
-
-    function resetVoiceHoldUI() {
-      state.isRecording = false;
       const btn = document.getElementById('voice-btn');
-      if (btn) btn.classList.remove('recording-pulse', 'bg-red-600', 'border-red-700');
+      if (btn) btn.classList.remove('recording-pulse', 'bg-red-50', 'text-red-700', 'border-red-300');
       const lbl = document.getElementById('voice-label');
-      if (lbl) lbl.textContent = 'Segure p/ Falar';
+      if (lbl) lbl.textContent = 'Ditar Voz';
       const box = document.getElementById('voice-feedback-box');
       if (box) box.classList.add('hidden');
     }
 
-    function stopVoiceDictation() {
-      if (voiceHoldTimer) {
-        clearTimeout(voiceHoldTimer);
-        voiceHoldTimer = null;
-      }
-      if (state.recognition) {
-        try { state.recognition.abort(); } catch {}
-        state.recognition = null;
-      }
-      resetVoiceHoldUI();
-    }
-
     function parseVoiceCommand(rawText) {
-      const originalText = String(rawText || '').trim();
-      if (!originalText) return;
+      const text = rawText.trim();
+      const lower = text.toLowerCase();
 
-      const normFull = normalizeForMatch(originalText);
-
-      // 1. Extrai Valor (ex.: "50 reais", "10 reais" -> 50 / 10 sem inserir "$" no estabelecimento)
-      const valorNum = extractValorFromSpeech(normFull);
-      if (valorNum !== null && valorNum > 0) {
-        document.getElementById('expense-valor').value = valorNum.toFixed(2);
-      }
-
-      // 2. Extrai Tipo de Gasto (ex.: "tipo de gasto pessoal", "tipo profissional", ou tipo personalizado)
-      let matchedTipo = null;
-      const explicitTipoMatch = normFull.match(/(?:tipo(?:\s+de\s+gasto)?|como\s+tipo)\s+(?:e\s+|eh\s+)?([a-z0-9 ]+?)(?=$|,|\.|;|\s+(?:categoria|em|no|na|com|cadastrei|estabelecimento))/i);
-      const candidateTipoNorm = explicitTipoMatch ? explicitTipoMatch[1].trim() : '';
-
-      const allTypes = getAllExpenseTypes();
-      for (const t of allTypes) {
-        const tNorm = normalizeForMatch(t);
-        if (candidateTipoNorm && (candidateTipoNorm.includes(tNorm) || tNorm.includes(candidateTipoNorm))) {
-          matchedTipo = t;
-          break;
+      // Suporta numeros como "45", "45,50", "45.50" ou "quarenta e cinco"
+      const valMatch = lower.match(/(\d+(?:[.,]\d{1,2})?)/);
+      if (valMatch) {
+        const num = parseFloat(valMatch[1].replace(',', '.'));
+        if (!isNaN(num) && num > 0) {
+          document.getElementById('expense-valor').value = num.toFixed(2);
         }
       }
-      if (!matchedTipo) {
-        if (/ (profissional|trabalho|empresa|corporativo|firma) /.test(normFull)) {
-          matchedTipo = 'Profissional';
-        } else if (/ (pessoal|particular|meu) /.test(normFull)) {
-          matchedTipo = 'Pessoal';
-        } else {
-          for (const t of allTypes) {
-            const tNorm = normalizeForMatch(t);
-            if (tNorm && new RegExp(`\b${tNorm}\b`).test(normFull)) {
-              matchedTipo = t;
-              break;
-            }
-          }
-        }
-      }
-      if (matchedTipo) {
-        selectExpenseTipo(matchedTipo);
-      }
 
-      // 3. Extrai Categoria (ex.: "cadastrei como alimentacao", "categoria alimentacao", ou nome cadastrado)
-      let matchedCat = null;
-      const explicitCatMatch = normFull.match(/(?:categoria(?:\s+de\s+gasto)?|como\s+(?:categoria\s+)?|na\s+categoria\s+)(?:e\s+|eh\s+)?([a-z0-9 ]+?)(?=$|,|\.|;|\s+(?:e\s+tipo|tipo|no|na|em|com|gastei|paguei))/i);
-      const candidateCatNorm = explicitCatMatch ? explicitCatMatch[1].trim() : '';
-
-      const catSelect = document.getElementById('expense-categoria');
-      const availableCats = Array.from(catSelect.options).map(o => o.value);
-
-      for (const c of availableCats) {
-        const cNorm = normalizeForMatch(c);
-        if (candidateCatNorm && (candidateCatNorm.includes(cNorm) || cNorm.includes(candidateCatNorm))) {
-          matchedCat = c;
-          break;
-        }
-      }
-      if (!matchedCat) {
-        for (const c of availableCats) {
-          const cNorm = normalizeForMatch(c);
-          if (cNorm && new RegExp(`\b${cNorm}\b`).test(normFull)) {
-            matchedCat = c;
+      if (lower.includes('profissional') || lower.includes('trabalho') || lower.includes('empresa')) {
+        selectExpenseTipo('Profissional');
+      } else if (lower.includes('pessoal')) {
+        selectExpenseTipo('Pessoal');
+      } else {
+        for (const t of getAllExpenseTypes()) {
+          if (lower.includes(t.toLowerCase())) {
+            selectExpenseTipo(t);
             break;
           }
         }
       }
-      // Se mencionou categoria nova que ainda nao existe, cria e seleciona automaticamente
-      if (!matchedCat && candidateCatNorm) {
-        const cleanedCat = candidateCatNorm.replace(/^(de\s+gasto|gasto|a|o)\s+/i, '').trim();
-        if (cleanedCat && !['pessoal', 'profissional'].includes(cleanedCat)) {
-          const created = addCategoryInternal(titleCasePT(cleanedCat), COLOR_SWATCHES[state.categories.length % COLOR_SWATCHES.length]);
-          if (created.ok) {
-            matchedCat = created.name;
-          }
+
+      const catSelect = document.getElementById('expense-categoria');
+      for (const opt of catSelect.options) {
+        if (opt.value && lower.includes(opt.value.toLowerCase())) {
+          catSelect.value = opt.value;
+          break;
         }
       }
-      if (matchedCat) {
-        catSelect.value = matchedCat;
-      }
 
-      // 4. Extrai Estabelecimento (ex.: "no supermercado queiroz, cadastrei..." -> "Supermercado Queiroz")
-      let placeText = '';
-      const placeMatch = originalText.match(/(?:no|na|em|do|da|pelo|pela)\s+([a-zA-Z0-9À-ÿ&.\- ]+?)(?=\s*(?:,|;|\.|cadastrei|como\s+(?:categoria|tipo)|categoria|tipo\s+de\s+gasto|e\s+tipo|no\s+valor|por\s+r?\$|\d+\s*(?:reais|real|r\$))|$)/i);
-      if (placeMatch && placeMatch[1]) {
-        placeText = placeMatch[1].trim();
-      } else {
-        placeText = originalText
-          .replace(/ (eu\s+gastei|gastei|paguei|comprei|cadastrei|como|categoria|de\s+gasto|tipo|e\s+tipo|reais|real|r\$|\$) /gi, ' ')
-          .replace(/ (pessoal|profissional) /gi, ' ')
-          .replace(/\d+(?:[.,]\d{1,2})?/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-      }
+      const cleanedPlace = text
+        .replace(/\b(reais|real|de|no|na|em|gastei|paguei|com|tipo|pessoal|profissional)\b/gi, ' ')
+        .replace(/\d+(?:[.,]\d{1,2})?/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
 
-      // Remove palavras residuais de categoria/tipo do final do estabelecimento
-      if (matchedCat) {
-        placeText = placeText.replace(new RegExp(`\b${escapeRegExp(matchedCat)}\b`, 'gi'), '').trim();
-      }
-      if (matchedTipo) {
-        placeText = placeText.replace(new RegExp(`\b${escapeRegExp(matchedTipo)}\b`, 'gi'), '').trim();
-      }
-      placeText = placeText.replace(/[$]+/g, '').replace(/\s{2,}/g, ' ').trim();
-
-      if (placeText) {
-        document.getElementById('expense-estabelecimento').value = titleCasePT(placeText);
+      if (cleanedPlace) {
+        const place = cleanedPlace.charAt(0).toUpperCase() + cleanedPlace.slice(1);
+        document.getElementById('expense-estabelecimento').value = place;
       }
 
       document.getElementById('expense-origem').value = 'Voz';
-      showToast('Dados extraidos por voz! Confira e toque em Salvar Gasto.', 'success');
-    }
-
-    function escapeRegExp(string) {
-      return String(string || '').replace(/[.*+?^${}()|[\]\]/g, '\$&');
+      showToast('Campos preenchidos por voz! Confira e toque em Salvar Gasto.', 'success');
     }
 
     function loadSampleReceipt(idx) {
