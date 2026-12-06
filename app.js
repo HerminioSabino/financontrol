@@ -28,7 +28,9 @@ let state = {
   activeView: 'dashboard',
   periodFilter: 'all',
   secondaryChartMode: 'evolution',
-  selectedColor: COLOR_SWATCHES[0]
+  selectedColor: COLOR_SWATCHES[0],
+  recognition: null,
+  isRecording: false
 };
 
 let categoryChartInstance = null;
@@ -1126,6 +1128,7 @@ function openExpenseModal(expenseObj = null) {
 }
 
 function closeExpenseModal() {
+  stopVoiceDictation();
   document.getElementById('expense-modal').classList.add('hidden');
 }
 
@@ -1218,6 +1221,334 @@ async function deleteExpense(id) {
   } catch (err) {
     showToast(err.message || 'Falha ao excluir.', 'error');
   }
+}
+
+
+// ==================== COMANDO DE VOZ CONTEXTUALIZADO (PT-BR) ====================
+function normalizeVoiceCtx(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function titleCaseVoiceCtx(str) {
+  const skip = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'no', 'na', 'nos', 'nas', 'ao', 'aos', 'por', 'para']);
+  return String(str || '')
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w, i) => (i > 0 && skip.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(' ');
+}
+
+function extractContextualAmount(rawLower) {
+  const norm = normalizeVoiceCtx(rawLower);
+
+  const currencyMatch = norm.match(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})|\d+(?:[.,]\d{1,2})?)\s*(?:reais|real|rs|centavos)?/i);
+  if (currencyMatch && currencyMatch[1]) {
+    let rawNum = currencyMatch[1];
+    if (rawNum.includes(',') && rawNum.includes('.')) rawNum = rawNum.replace(/\./g, '').replace(',', '.');
+    else if (rawNum.includes(',')) rawNum = rawNum.replace(',', '.');
+    else if (/^\d{1,3}\.\d{3}$/.test(rawNum)) rawNum = rawNum.replace(/\./g, '');
+    const parsed = parseFloat(rawNum);
+    if (!isNaN(parsed) && parsed > 0) return parsed;
+  }
+
+  const units = {
+    zero: 0, um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5,
+    seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12,
+    treze: 13, quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16,
+    dezessete: 17, dezoito: 18, dezenove: 19
+  };
+  const tens = {
+    vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50,
+    sessenta: 60, setenta: 70, oitenta: 80, noventa: 90
+  };
+  const hundreds = {
+    cem: 100, cento: 100, duzentos: 200, duzentas: 200,
+    trezentos: 300, trezentas: 300, quatrocentos: 400, quatrocentas: 400,
+    quinhentos: 500, quinhentas: 500, seiscentos: 600, seiscentas: 600,
+    setecentos: 700, setecentas: 700, oitocentos: 800, oitocentas: 800,
+    novecentos: 900, novecentas: 900
+  };
+
+  const tokens = norm.split(/[^a-z0-9]+/).filter(Boolean);
+  let current = 0;
+  let total = 0;
+  let foundWord = false;
+
+  for (const tok of tokens) {
+    if (tok === 'e' || tok === 'reais' || tok === 'real' || tok === 'de') continue;
+    if (units[tok] !== undefined) {
+      current += units[tok];
+      foundWord = true;
+    } else if (tens[tok] !== undefined) {
+      current += tens[tok];
+      foundWord = true;
+    } else if (hundreds[tok] !== undefined) {
+      current += hundreds[tok];
+      foundWord = true;
+    } else if (tok === 'mil') {
+      total += (current || 1) * 1000;
+      current = 0;
+      foundWord = true;
+    } else if (foundWord) {
+      break;
+    }
+  }
+
+  const finalVal = total + current;
+  return foundWord && finalVal > 0 ? finalVal : null;
+}
+
+function openVoiceFallbackPrompt() {
+  const box = document.getElementById('voice-feedback-box');
+  const transcriptEl = document.getElementById('voice-transcript');
+  if (box) box.classList.remove('hidden');
+  const spoken = prompt(
+    'Digite ou dite pelo teclado (ex.: "Eu gastei 50 reais no Supermercado Queiroz, categoria alimentacao e tipo de gasto pessoal"):',
+    ''
+  );
+  if (spoken && spoken.trim()) {
+    if (transcriptEl) transcriptEl.textContent = `"${spoken.trim()}"`;
+    parseVoiceCommand(spoken.trim());
+  } else if (box) {
+    box.classList.add('hidden');
+  }
+}
+
+function toggleVoiceDictation() {
+  if (state.isRecording) {
+    stopVoiceDictation();
+    return;
+  }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    showToast('Microfone nativo indisponivel neste dispositivo. Use o ditado rapido.', 'info');
+    openVoiceFallbackPrompt();
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'pt-BR';
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  state.recognition = recognition;
+  state.isRecording = true;
+
+  const btn = document.getElementById('voice-btn');
+  const lbl = document.getElementById('voice-label');
+  const box = document.getElementById('voice-feedback-box');
+  const transcriptEl = document.getElementById('voice-transcript');
+
+  if (btn) btn.classList.add('recording-pulse', 'bg-red-600', 'hover:bg-red-700', 'border-red-700');
+  if (lbl) lbl.textContent = 'Parar';
+  if (box) box.classList.remove('hidden');
+  if (transcriptEl) transcriptEl.textContent = 'Fale o gasto de forma natural...';
+
+  recognition.onresult = (event) => {
+    let full = '';
+    for (let i = 0; i < event.results.length; i++) {
+      full += event.results[i][0].transcript + ' ';
+    }
+    const cleanTranscript = full.trim();
+    if (transcriptEl && cleanTranscript) transcriptEl.textContent = `"${cleanTranscript}"`;
+    if (event.results[event.results.length - 1].isFinal && cleanTranscript) {
+      parseVoiceCommand(cleanTranscript);
+    }
+  };
+
+  recognition.onerror = (event) => {
+    if (event.error !== 'aborted') {
+      showToast(`Microfone: ${event.error || 'indisponivel'}`, 'error');
+    }
+    stopVoiceDictation();
+  };
+
+  recognition.onend = () => {
+    stopVoiceDictation();
+  };
+
+  try {
+    recognition.start();
+  } catch {
+    stopVoiceDictation();
+  }
+}
+
+function stopVoiceDictation() {
+  state.isRecording = false;
+  if (state.recognition) {
+    try { state.recognition.stop(); } catch {}
+    state.recognition = null;
+  }
+  const btn = document.getElementById('voice-btn');
+  const lbl = document.getElementById('voice-label');
+  const box = document.getElementById('voice-feedback-box');
+  if (btn) btn.classList.remove('recording-pulse', 'bg-red-600', 'hover:bg-red-700', 'border-red-700');
+  if (lbl) lbl.textContent = 'Ditar Voz';
+  if (box) box.classList.add('hidden');
+}
+
+function parseVoiceCommand(rawText) {
+  const text = String(rawText || '').trim();
+  if (!text) return;
+  const norm = normalizeVoiceCtx(text);
+
+  // 1. Valor (#expense-valor)
+  const amount = extractContextualAmount(norm);
+  const valorInput = document.getElementById('expense-valor');
+  if (amount !== null && amount > 0 && valorInput) {
+    valorInput.value = amount.toFixed(2);
+    valorInput.dispatchEvent(new Event('input', { bubbles: true }));
+    valorInput.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  // 2. Tipo de gasto (#expense-tipo)
+  let matchedTipo = null;
+  const explicitTipo = norm.match(/(?:tipo(?:\s+de\s+gasto)?|como\s+tipo|uso)\s+(?:e\s+|eh\s+)?([a-z0-9 ]+?)(?=$|,|\.|;|\s+(?:categoria|em|no|na|com|cadastrei|estabelecimento|observacao|obs))/i);
+  const candTipo = explicitTipo ? explicitTipo[1].trim() : '';
+
+  const allTypes = getAllExpenseTypes();
+  for (const t of allTypes) {
+    const tNorm = normalizeVoiceCtx(t);
+    if (candTipo && (candTipo.includes(tNorm) || tNorm.includes(candTipo))) {
+      matchedTipo = t;
+      break;
+    }
+  }
+
+  if (!matchedTipo) {
+    if (/\b(profissional|trabalho|trabalhando|escritorio|cliente|reuniao|empresa|firma|servico)\b/.test(norm)) {
+      matchedTipo = 'Profissional';
+    } else if (/\b(pessoal|casa|familia|particular|meu|minha)\b/.test(norm)) {
+      matchedTipo = 'Pessoal';
+    } else {
+      for (const t of allTypes) {
+        const tNorm = normalizeVoiceCtx(t);
+        if (tNorm && new RegExp('\\b' + tNorm + '\\b').test(norm)) {
+          matchedTipo = t;
+          break;
+        }
+      }
+    }
+  }
+
+  if (!matchedTipo && candTipo) {
+    const cleanType = titleCaseVoiceCtx(candTipo.replace(/^(de\s+gasto|gasto|a|o)\s+/i, '').trim());
+    if (cleanType) {
+      const createdType = addTypeInternal(cleanType);
+      matchedTipo = createdType && createdType.ok ? createdType.name : cleanType;
+    }
+  }
+
+  if (matchedTipo) {
+    selectExpenseTipo(matchedTipo);
+  }
+
+  // 3. Categoria (#expense-categoria)
+  let matchedCat = null;
+  const explicitCat = norm.match(/(?:categoria(?:\s+de\s+gasto)?|como\s+(?:categoria\s+)?|na\s+categoria\s+)(?:e\s+|eh\s+)?([a-z0-9 ]+?)(?=$|,|\.|;|\s+(?:e\s+tipo|tipo|no|na|em|com|gastei|paguei|observacao|obs))/i);
+  const candCat = explicitCat ? explicitCat[1].trim() : '';
+
+  const catSelect = document.getElementById('expense-categoria');
+  const availableCats = catSelect ? Array.from(catSelect.options).map(o => o.value) : [];
+
+  for (const c of availableCats) {
+    const cNorm = normalizeVoiceCtx(c);
+    if (candCat && (candCat.includes(cNorm) || cNorm.includes(candCat))) {
+      matchedCat = c;
+      break;
+    }
+  }
+
+  if (!matchedCat) {
+    for (const c of availableCats) {
+      const cNorm = normalizeVoiceCtx(c);
+      if (cNorm && cNorm !== 'todas' && new RegExp('\\b' + cNorm + '\\b').test(norm)) {
+        matchedCat = c;
+        break;
+      }
+    }
+  }
+
+  if (!matchedCat) {
+    const contextHints = [
+      { cat: 'Alimentacao', re: /\b(almoco|almocar|jantar|janta|cafe|lanche|padaria|acougue|mercado|supermercado|feira|restaurante|pizza|hamburguer|comida)\b/ },
+      { cat: 'Transporte', re: /\b(uber|99|taxi|onibus|metro|combustivel|gasolina|etanol|diesel|posto|estacionamento|pedagio|passagem)\b/ },
+      { cat: 'Saude', re: /\b(farmacia|remedio|medicamento|medico|consulta|exame|dentista|hospital|clinica)\b/ },
+      { cat: 'Moradia', re: /\b(aluguel|condominio|luz|energia|agua|internet|gas|iptu)\b/ },
+      { cat: 'Educacao', re: /\b(curso|faculdade|escola|livro|apostila|mensalidade|matricula)\b/ },
+      { cat: 'Lazer', re: /\b(cinema|show|viagem|passeio|parque|bar|ingresso|assinatura)\b/ }
+    ];
+    for (const h of contextHints) {
+      if (h.re.test(norm) && availableCats.some(c => normalizeVoiceCtx(c) === normalizeVoiceCtx(h.cat))) {
+        matchedCat = availableCats.find(c => normalizeVoiceCtx(c) === normalizeVoiceCtx(h.cat));
+        break;
+      }
+    }
+  }
+
+  if (!matchedCat && candCat) {
+    const cleanedCat = candCat.replace(/^(de\s+gasto|gasto|a|o)\s+/i, '').trim();
+    if (cleanedCat && !['pessoal', 'profissional'].includes(cleanedCat)) {
+      const created = addCategoryInternal(titleCaseVoiceCtx(cleanedCat), COLOR_SWATCHES[state.categories.length % COLOR_SWATCHES.length]);
+      if (created && created.ok) {
+        matchedCat = created.name;
+      }
+    }
+  }
+
+  if (matchedCat && catSelect) {
+    catSelect.value = matchedCat;
+    catSelect.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  // 4. Observacao contextual (#expense-observacao)
+  const obsMatch = text.match(/(?:observacao|obs|referente\s+a|sobre|motivo)\s+([a-zA-Z0-9À-ÿ0-9,.\- ]+?)(?=$|,\s*(?:categoria|tipo)|\.\s*(?:categoria|tipo)|;)/i);
+  const obsInput = document.getElementById('expense-observacao');
+  if (obsMatch && obsMatch[1] && obsInput) {
+    obsInput.value = obsMatch[1].trim();
+    obsInput.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  // 5. Estabelecimento (#expense-estabelecimento, sem deixar "$" ou palavras de contexto)
+  let placeText = '';
+  const placeMatch = text.match(/(?:no|na|em|do|da|pelo|pela)\s+([a-zA-Z0-9À-ÿ&.\- ]+?)(?=\s*(?:,|;|\.|cadastrei|como\s+(?:categoria|tipo)|categoria|tipo\s+de\s+gasto|e\s+tipo|observacao|obs|referente|sobre|\d+\s*(?:reais|real|r\$|centavos))|$)/i);
+  if (placeMatch && placeMatch[1]) {
+    placeText = placeMatch[1].trim();
+  } else {
+    placeText = text
+      .replace(/\b(eu\s+gastei|gastei|paguei|comprei|cadastrei|como|categoria|de\s+gasto|tipo|e\s+tipo|reais|real|r\$|centavos|\$)\b/gi, ' ')
+      .replace(/\b(pessoal|profissional)\b/gi, ' ')
+      .replace(/\d+(?:[.,]\d{1,2})?/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  if (matchedCat) {
+    placeText = placeText.replace(new RegExp('\\b' + matchedCat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'), '').trim();
+  }
+  if (matchedTipo) {
+    placeText = placeText.replace(new RegExp('\\b' + matchedTipo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'), '').trim();
+  }
+  placeText = placeText.replace(/[$]+/g, '').replace(/\s{2,}/g, ' ').trim();
+
+  const estInput = document.getElementById('expense-estabelecimento');
+  if (placeText && estInput) {
+    estInput.value = titleCaseVoiceCtx(placeText);
+    estInput.dispatchEvent(new Event('input', { bubbles: true }));
+    estInput.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  const origemEl = document.getElementById('expense-origem');
+  if (origemEl) origemEl.value = 'Manual';
+
+  showToast('Fala contextualizada inserida nos campos! Confira e salve.', 'success');
 }
 
 function openExportModal() {
