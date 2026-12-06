@@ -679,9 +679,17 @@
           <p class="text-xs text-slate-500">Preencha manualmente ou use o comando de voz em portugues</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="voice-btn" onclick="toggleVoiceDictation()" title="Comando de voz (pt-BR)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 shadow-xs flex items-center gap-1.5 transition">
+          <button type="button" id="voice-btn"
+            onpointerdown="fcHoldStart(event)"
+            onpointerup="fcHoldStop(event)"
+            onpointercancel="fcHoldStop(event)"
+            onpointerleave="fcHoldStop(event)"
+            oncontextmenu="event.preventDefault()"
+            title="Segure para falar (pt-BR)"
+            style="touch-action: none; user-select: none; -webkit-user-select: none;"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 shadow-xs flex items-center gap-1.5 transition">
             <i id="voice-icon" data-lucide="mic" class="w-3.5 h-3.5"></i>
-            <span id="voice-label">Ditar Voz</span>
+            <span id="voice-label">Segure p/ Falar</span>
           </button>
           <button type="button" onclick="closeExpenseModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
             <i data-lucide="x" class="w-5 h-5"></i>
@@ -692,11 +700,19 @@
       <div id="voice-feedback-box" class="hidden mx-5 mt-3 p-3 rounded-xl bg-slate-900 text-white text-xs space-y-1">
         <div class="flex items-center justify-between">
           <span class="font-semibold text-emerald-400 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> Ouvindo comando de voz...
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> Segurando para captar voz... (solte para concluir)
           </span>
-          <span class="text-[10px] text-slate-400">Ex.: "Mercado 45 reais pessoal"</span>
+          <span class="text-[10px] text-slate-400">Ex.: "Gastei 50 reais no Supermercado Queiroz, alimentacao, pessoal"</span>
         </div>
         <p id="voice-transcript" class="text-slate-200 italic">Fale agora...</p>
+      </div>
+
+            <div id="voice-hold-box" class="hidden mx-5 mt-3 p-3 rounded-xl bg-slate-900 text-white text-xs space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-emerald-400">● Gravando enquanto segura...</span>
+          <span class="text-[10px] text-slate-400">Solte para preencher</span>
+        </div>
+        <p id="voice-hold-transcript" class="text-slate-200 italic">Fale agora...</p>
       </div>
 
       <form id="expense-form" onsubmit="handleSaveExpense(event)" class="p-5 overflow-y-auto custom-scrollbar space-y-4">
@@ -947,7 +963,7 @@
       toast.className = `toast-item flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold ${styles[type] || styles.info}`;
       toast.innerHTML = `<i data-lucide="${iconMap[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span class="flex-1">${escapeHtml(message)}</span>`;
       container.appendChild(toast);
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
 
       setTimeout(() => {
         toast.style.opacity = '0';
@@ -1069,7 +1085,7 @@
       const isPwd = input.type === 'password';
       input.type = isPwd ? 'text' : 'password';
       icon.setAttribute('data-lucide', isPwd ? 'eye-off' : 'eye');
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
     }
 
     function showAuthError(msg) {
@@ -1189,12 +1205,14 @@
 
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
     }
 
     function launchApp() {
-      document.getElementById('auth-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
+      const authEl = document.getElementById('auth-screen');
+      const shellEl = document.getElementById('app-shell');
+      if (authEl) authEl.classList.add('hidden');
+      if (shellEl) shellEl.classList.remove('hidden');
 
       const badge = document.getElementById('connection-badge');
       const userLabel = document.getElementById('user-session-label');
@@ -1211,7 +1229,7 @@
 
       populateSelects();
       navigateTo(state.activeView || 'dashboard');
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
     }
 
     async function apiFetch(path, options = {}) {
@@ -1281,7 +1299,7 @@
       if (view === 'categorias_tipos') renderCategoriesAndTypesView();
       if (view === 'dashboard') updateCharts();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
     }
 
     function setPeriodFilter(period) {
@@ -1458,7 +1476,7 @@
     function openCustomTypeModal() {
       document.getElementById('new-custom-type-input').value = '';
       document.getElementById('custom-type-modal').classList.remove('hidden');
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
       setTimeout(() => document.getElementById('new-custom-type-input').focus(), 50);
     }
 
@@ -1525,7 +1543,7 @@
       renderRecentList(filtered.slice(0, 5));
       renderHistory(filtered);
       updateCharts(filtered);
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
     }
 
     function renderKPIs(list) {
@@ -1880,7 +1898,7 @@
         `;
       }).join('');
 
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
     }
 
     function addCategoryInternal(rawName, color = state.selectedColor) {
@@ -2020,7 +2038,7 @@
 
       renderExpenseTipoTags();
       modal.classList.remove('hidden');
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
       setTimeout(() => document.getElementById('expense-estabelecimento').focus(), 60);
     }
 
@@ -2120,13 +2138,84 @@
       }
     }
 
-    // ==================== COMANDO DE VOZ (PT-BR) + FALLBACK ====================
+    // ==================== COMANDO DE VOZ (SEGURAR PARA CAPTAR + PARSER ESTRUTURADO) ====================
+    let voiceHoldTimer = null;
+    let voiceLastTranscript = '';
+    let voiceHasProcessed = false;
+
+    function normalizeForMatch(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+    }
+
+    function titleCasePT(str) {
+      const minorWords = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'no', 'na', 'nos', 'nas', 'ao', 'aos']);
+      return String(str || '')
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((w, idx) => {
+          if (idx > 0 && minorWords.has(w)) return w;
+          return w.charAt(0).toUpperCase() + w.slice(1);
+        })
+        .join(' ');
+    }
+
+    function extractValorFromSpeech(lowerText) {
+      // Prioriza numero acompanhado de reais/r$/centavos
+      const currencyMatch = lowerText.match(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})|\d+(?:[.,]\d{1,2})?)\s*(?:reais|real|rs)?/i);
+      if (currencyMatch && currencyMatch[1]) {
+        let rawNum = currencyMatch[1];
+        if (rawNum.includes(',') && rawNum.includes('.')) {
+          rawNum = rawNum.replace(/\./g, '').replace(',', '.');
+        } else if (rawNum.includes(',')) {
+          rawNum = rawNum.replace(',', '.');
+        } else if (/^\d{1,3}\.\d{3}$/.test(rawNum)) {
+          rawNum = rawNum.replace(/\./g, '');
+        }
+        const parsed = parseFloat(rawNum);
+        if (!isNaN(parsed) && parsed > 0) return parsed;
+      }
+
+      // Numeros simples por extenso mais comuns em comandos rapidos
+      const wordMap = {
+        'um': 1, 'uma': 1, 'dois': 2, 'duas': 2, 'tres': 3, 'quatro': 4, 'cinco': 5,
+        'seis': 6, 'sete': 7, 'oito': 8, 'nove': 9, 'dez': 10, 'onze': 11, 'doze': 12,
+        'treze': 13, 'quatorze': 14, 'catorze': 14, 'quinze': 15, 'dezesseis': 16,
+        'dezessete': 17, 'dezoito': 18, 'dezenove': 19, 'vinte': 20, 'trinta': 30,
+        'quarenta': 40, 'cinquenta': 50, 'sessenta': 60, 'setenta': 70, 'oitenta': 80,
+        'noventa': 90, 'cem': 100, 'cento': 100, 'duzentos': 200, 'trezentos': 300,
+        'quatrocentos': 400, 'quinhentos': 500, 'mil': 1000
+      };
+      const tokens = normalizeForMatch(lowerText).split(/[^a-z0-9]+/).filter(Boolean);
+      let totalWords = 0;
+      let foundWord = false;
+      for (const tok of tokens) {
+        if (tok === 'e' || tok === 'reais' || tok === 'real') continue;
+        if (wordMap[tok] !== undefined) {
+          const v = wordMap[tok];
+          if (v === 1000) {
+            totalWords = (totalWords || 1) * 1000;
+          } else {
+            totalWords += v;
+          }
+          foundWord = true;
+        } else if (foundWord) {
+          break;
+        }
+      }
+      return foundWord && totalWords > 0 ? totalWords : null;
+    }
+
     function openVoiceQuickPrompt() {
       const box = document.getElementById('voice-feedback-box');
       const transcript = document.getElementById('voice-transcript');
       if (box) box.classList.remove('hidden');
       const spoken = prompt(
-        'Digite ou cole o comando falado (ex.: "Mercado 45 reais pessoal" ou "Uber 28,50 profissional"):',
+        'Digite ou dite pelo teclado o comando (ex.: "Eu gastei 50 reais no Supermercado Queiroz, cadastrei como alimentacao e tipo de gasto pessoal"):',
         ''
       );
       if (spoken && spoken.trim()) {
@@ -2137,120 +2226,234 @@
       }
     }
 
-    function toggleVoiceDictation() {
-      if (state.isRecording) {
-        stopVoiceDictation();
-        return;
-      }
+    function startHoldVoiceDictation(e) {
+      if (e) e.preventDefault();
+      if (state.isRecording) return;
 
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || window.mozSpeechRecognition || window.msSpeechRecognition;
       if (!SpeechRecognition) {
-        showToast('Microfone nativo indisponivel neste APK. Use o ditado rapido por texto.', 'info');
+        showToast('Microfone nativo indisponivel neste APK. Use o ditado rapido.', 'info');
         openVoiceQuickPrompt();
         return;
       }
 
-      const recognition = new SpeechRecognition();
-      recognition.lang = 'pt-BR';
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-
-      state.recognition = recognition;
+      voiceLastTranscript = '';
+      voiceHasProcessed = false;
       state.isRecording = true;
 
-      document.getElementById('voice-btn').classList.add('recording-pulse', 'bg-red-50', 'text-red-700', 'border-red-300');
-      document.getElementById('voice-label').textContent = 'Parar';
-      document.getElementById('voice-feedback-box').classList.remove('hidden');
-      document.getElementById('voice-transcript').textContent = 'Fale o local, valor e tipo...';
+      const btn = document.getElementById('voice-btn');
+      const lbl = document.getElementById('voice-label');
+      const box = document.getElementById('voice-feedback-box');
+      const transcriptEl = document.getElementById('voice-transcript');
+
+      if (btn) btn.classList.add('recording-pulse', 'bg-red-600', 'text-white', 'border-red-700');
+      if (lbl) lbl.textContent = 'Solte p/ Enviar';
+      if (box) box.classList.remove('hidden');
+      if (transcriptEl) transcriptEl.textContent = 'Segurando... fale agora com calma.';
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'pt-BR';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      state.recognition = recognition;
 
       recognition.onresult = (event) => {
-        let transcript = '';
+        let full = '';
         for (let i = 0; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
+          full += event.results[i][0].transcript + ' ';
         }
-        document.getElementById('voice-transcript').textContent = `"${transcript}"`;
-        if (event.results[event.results.length - 1].isFinal) {
-          parseVoiceCommand(transcript);
+        voiceLastTranscript = full.trim();
+        if (transcriptEl && voiceLastTranscript) {
+          transcriptEl.textContent = `"${voiceLastTranscript}"`;
         }
       };
 
       recognition.onerror = (event) => {
-        showToast(`Microfone: ${event.error || 'permissao negada ou indisponivel'}`, 'error');
-        stopVoiceDictation();
+        if (event.error !== 'aborted' && event.error !== 'no-speech') {
+          showToast(`Microfone: ${event.error}`, 'error');
+        }
       };
 
       recognition.onend = () => {
-        stopVoiceDictation();
+        if (!voiceHasProcessed && voiceLastTranscript) {
+          voiceHasProcessed = true;
+          parseVoiceCommand(voiceLastTranscript);
+        }
+        resetVoiceHoldUI();
       };
 
       try {
         recognition.start();
       } catch {
-        stopVoiceDictation();
+        resetVoiceHoldUI();
       }
     }
 
-    function stopVoiceDictation() {
+    function stopHoldVoiceDictation(e) {
+      if (!state.isRecording && !state.recognition) return;
+      if (e) e.preventDefault();
       state.isRecording = false;
-      if (state.recognition) {
-        try { state.recognition.stop(); } catch {}
-        state.recognition = null;
+
+      if (voiceHoldTimer) {
+        clearTimeout(voiceHoldTimer);
+        voiceHoldTimer = null;
       }
+
+      const rec = state.recognition;
+      state.recognition = null;
+
+      if (rec) {
+        try { rec.stop(); } catch {}
+      }
+
+      // Garante processamento mesmo se onend demorar ou nao disparar no WebView
+      voiceHoldTimer = setTimeout(() => {
+        if (!voiceHasProcessed && voiceLastTranscript) {
+          voiceHasProcessed = true;
+          parseVoiceCommand(voiceLastTranscript);
+        }
+        resetVoiceHoldUI();
+      }, 280);
+    }
+
+    function resetVoiceHoldUI() {
+      state.isRecording = false;
       const btn = document.getElementById('voice-btn');
-      if (btn) btn.classList.remove('recording-pulse', 'bg-red-50', 'text-red-700', 'border-red-300');
+      if (btn) btn.classList.remove('recording-pulse', 'bg-red-600', 'border-red-700');
       const lbl = document.getElementById('voice-label');
-      if (lbl) lbl.textContent = 'Ditar Voz';
+      if (lbl) lbl.textContent = 'Segure p/ Falar';
       const box = document.getElementById('voice-feedback-box');
       if (box) box.classList.add('hidden');
     }
 
-    function parseVoiceCommand(rawText) {
-      const text = rawText.trim();
-      const lower = text.toLowerCase();
+    function stopVoiceDictation() {
+      if (voiceHoldTimer) {
+        clearTimeout(voiceHoldTimer);
+        voiceHoldTimer = null;
+      }
+      if (state.recognition) {
+        try { state.recognition.abort(); } catch {}
+        state.recognition = null;
+      }
+      resetVoiceHoldUI();
+    }
 
-      // Suporta numeros como "45", "45,50", "45.50" ou "quarenta e cinco"
-      const valMatch = lower.match(/(\d+(?:[.,]\d{1,2})?)/);
-      if (valMatch) {
-        const num = parseFloat(valMatch[1].replace(',', '.'));
-        if (!isNaN(num) && num > 0) {
-          document.getElementById('expense-valor').value = num.toFixed(2);
-        }
+    function parseVoiceCommand(rawText) {
+      const originalText = String(rawText || '').trim();
+      if (!originalText) return;
+
+      const normFull = normalizeForMatch(originalText);
+
+      // 1. Extrai Valor (ex.: "50 reais", "10 reais" -> 50 / 10 sem inserir "$" no estabelecimento)
+      const valorNum = extractValorFromSpeech(normFull);
+      if (valorNum !== null && valorNum > 0) {
+        document.getElementById('expense-valor').value = valorNum.toFixed(2);
       }
 
-      if (lower.includes('profissional') || lower.includes('trabalho') || lower.includes('empresa')) {
-        selectExpenseTipo('Profissional');
-      } else if (lower.includes('pessoal')) {
-        selectExpenseTipo('Pessoal');
-      } else {
-        for (const t of getAllExpenseTypes()) {
-          if (lower.includes(t.toLowerCase())) {
-            selectExpenseTipo(t);
+      // 2. Extrai Tipo de Gasto (ex.: "tipo de gasto pessoal", "tipo profissional", ou tipo personalizado)
+      let matchedTipo = null;
+      const explicitTipoMatch = normFull.match(/(?:tipo(?:\s+de\s+gasto)?|como\s+tipo)\s+(?:e\s+|eh\s+)?([a-z0-9 ]+?)(?=$|,|\.|;|\s+(?:categoria|em|no|na|com|cadastrei|estabelecimento))/i);
+      const candidateTipoNorm = explicitTipoMatch ? explicitTipoMatch[1].trim() : '';
+
+      const allTypes = getAllExpenseTypes();
+      for (const t of allTypes) {
+        const tNorm = normalizeForMatch(t);
+        if (candidateTipoNorm && (candidateTipoNorm.includes(tNorm) || tNorm.includes(candidateTipoNorm))) {
+          matchedTipo = t;
+          break;
+        }
+      }
+      if (!matchedTipo) {
+        if (/(profissional|trabalho|empresa|corporativo|firma)/.test(normFull)) {
+          matchedTipo = 'Profissional';
+        } else if (/(pessoal|particular|meu)/.test(normFull)) {
+          matchedTipo = 'Pessoal';
+        } else {
+          for (const t of allTypes) {
+            const tNorm = normalizeForMatch(t);
+            if (tNorm && new RegExp(`\b${tNorm}\b`).test(normFull)) {
+              matchedTipo = t;
+              break;
+            }
+          }
+        }
+      }
+      if (matchedTipo) {
+        selectExpenseTipo(matchedTipo);
+      }
+
+      // 3. Extrai Categoria (ex.: "cadastrei como alimentacao", "categoria alimentacao", ou nome cadastrado)
+      let matchedCat = null;
+      const explicitCatMatch = normFull.match(/(?:categoria(?:\s+de\s+gasto)?|como\s+(?:categoria\s+)?|na\s+categoria\s+)(?:e\s+|eh\s+)?([a-z0-9 ]+?)(?=$|,|\.|;|\s+(?:e\s+tipo|tipo|no|na|em|com|gastei|paguei))/i);
+      const candidateCatNorm = explicitCatMatch ? explicitCatMatch[1].trim() : '';
+
+      const catSelect = document.getElementById('expense-categoria');
+      const availableCats = Array.from(catSelect.options).map(o => o.value);
+
+      for (const c of availableCats) {
+        const cNorm = normalizeForMatch(c);
+        if (candidateCatNorm && (candidateCatNorm.includes(cNorm) || cNorm.includes(candidateCatNorm))) {
+          matchedCat = c;
+          break;
+        }
+      }
+      if (!matchedCat) {
+        for (const c of availableCats) {
+          const cNorm = normalizeForMatch(c);
+          if (cNorm && new RegExp(`\b${cNorm}\b`).test(normFull)) {
+            matchedCat = c;
             break;
           }
         }
       }
-
-      const catSelect = document.getElementById('expense-categoria');
-      for (const opt of catSelect.options) {
-        if (opt.value && lower.includes(opt.value.toLowerCase())) {
-          catSelect.value = opt.value;
-          break;
+      // Se mencionou categoria nova que ainda nao existe, cria e seleciona automaticamente
+      if (!matchedCat && candidateCatNorm) {
+        const cleanedCat = candidateCatNorm.replace(/^(de\s+gasto|gasto|a|o)\s+/i, '').trim();
+        if (cleanedCat && !['pessoal', 'profissional'].includes(cleanedCat)) {
+          const created = addCategoryInternal(titleCasePT(cleanedCat), COLOR_SWATCHES[state.categories.length % COLOR_SWATCHES.length]);
+          if (created.ok) {
+            matchedCat = created.name;
+          }
         }
       }
+      if (matchedCat) {
+        catSelect.value = matchedCat;
+      }
 
-      const cleanedPlace = text
-        .replace(/\b(reais|real|de|no|na|em|gastei|paguei|com|tipo|pessoal|profissional)\b/gi, ' ')
-        .replace(/\d+(?:[.,]\d{1,2})?/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+      // 4. Extrai Estabelecimento (ex.: "no supermercado queiroz, cadastrei..." -> "Supermercado Queiroz")
+      let placeText = '';
+      const placeMatch = originalText.match(/(?:no|na|em|do|da|pelo|pela)\s+([a-zA-Z0-9À-ÿ&.\- ]+?)(?=\s*(?:,|;|\.|cadastrei|como\s+(?:categoria|tipo)|categoria|tipo\s+de\s+gasto|e\s+tipo|no\s+valor|por\s+r?\$|\d+\s*(?:reais|real|r\$))|$)/i);
+      if (placeMatch && placeMatch[1]) {
+        placeText = placeMatch[1].trim();
+      } else {
+        placeText = originalText
+          .replace(/(eu\s+gastei|gastei|paguei|comprei|cadastrei|como|categoria|de\s+gasto|tipo|e\s+tipo|reais|real|r\$|\$)/gi, ' ')
+          .replace(/(pessoal|profissional)/gi, ' ')
+          .replace(/\d+(?:[.,]\d{1,2})?/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
 
-      if (cleanedPlace) {
-        const place = cleanedPlace.charAt(0).toUpperCase() + cleanedPlace.slice(1);
-        document.getElementById('expense-estabelecimento').value = place;
+      // Remove palavras residuais de categoria/tipo do final do estabelecimento
+      if (matchedCat) {
+        placeText = placeText.replace(new RegExp(`\b${escapeRegExp(matchedCat)}\b`, 'gi'), '').trim();
+      }
+      if (matchedTipo) {
+        placeText = placeText.replace(new RegExp(`\b${escapeRegExp(matchedTipo)}\b`, 'gi'), '').trim();
+      }
+      placeText = placeText.replace(/[$]+/g, '').replace(/\s{2,}/g, ' ').trim();
+
+      if (placeText) {
+        document.getElementById('expense-estabelecimento').value = titleCasePT(placeText);
       }
 
       document.getElementById('expense-origem').value = 'Voz';
-      showToast('Campos preenchidos por voz! Confira e toque em Salvar Gasto.', 'success');
+      showToast('Dados extraidos por voz! Confira e toque em Salvar Gasto.', 'success');
+    }
+
+    function escapeRegExp(string) {
+      return String(string || '').replace(/[.*+?^${}()|[\]\]/g, '\$&');
     }
 
     function loadSampleReceipt(idx) {
@@ -2351,7 +2554,7 @@
       document.getElementById('export-fallback-box').classList.add('hidden');
       updateExportPreviewCount();
       document.getElementById('export-modal').classList.remove('hidden');
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
     }
 
     function closeExportModal() {
@@ -2548,7 +2751,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadPreferences();
       setPeriodFilter('all');
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
 
       try {
         const isDemoSaved = localStorage.getItem(STORAGE_KEYS.DEMO_MODE) === '1';
@@ -2565,5 +2768,271 @@
       } catch {}
     });
   </script>
+<script>
+(function () {
+  let rec = null;
+  let holding = false;
+  let transcript = '';
+  let processed = false;
+  let releaseTimer = null;
+
+  function norm(s) {
+    return String(s || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  function titleCase(s) {
+    const skip = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'no', 'na', 'nos', 'nas', 'ao', 'aos']);
+    return String(s || '')
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((w, i) => (i > 0 && skip.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+      .join(' ');
+  }
+
+  function extractValor(lower) {
+    const m = lower.match(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})|\d+(?:[.,]\d{1,2})?)\s*(?:reais|real|rs)?/i);
+    if (m && m[1]) {
+      let n = m[1];
+      if (n.includes(',') && n.includes('.')) n = n.replace(/\./g, '').replace(',', '.');
+      else if (n.includes(',')) n = n.replace(',', '.');
+      else if (/^\d{1,3}\.\d{3}$/.test(n)) n = n.replace(/\./g, '');
+      const v = parseFloat(n);
+      if (!isNaN(v) && v > 0) return v;
+    }
+
+    const numWords = {
+      um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5,
+      seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, quinze: 15,
+      vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60,
+      setenta: 70, oitenta: 80, noventa: 90, cem: 100, cento: 100
+    };
+    let sum = 0;
+    let found = false;
+    for (const tok of norm(lower).split(/[^a-z0-9]+/)) {
+      if (tok === 'e' || tok === 'reais' || tok === 'real') continue;
+      if (numWords[tok] !== undefined) {
+        sum += numWords[tok];
+        found = true;
+      } else if (found) {
+        break;
+      }
+    }
+    return found && sum > 0 ? sum : null;
+  }
+
+  function applyParsedSpeech(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return;
+    const low = norm(text);
+
+    // 1. Valor
+    const valor = extractValor(low);
+    const valorInput = document.getElementById('expense-valor');
+    if (valor !== null && valorInput) {
+      valorInput.value = valor.toFixed(2);
+      valorInput.dispatchEvent(new Event('input', { bubbles: true }));
+      valorInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    // 2. Tipo de gasto
+    let tipo = null;
+    const tipoMatch = low.match(/(?:tipo(?:\s+de\s+gasto)?|como\s+tipo)\s+(?:e\s+|eh\s+)?([a-z0-9 ]+?)(?=$|,|\.|;|\s+(?:categoria|em|no|na|com|cadastrei))/i);
+    const tipoCand = tipoMatch ? tipoMatch[1].trim() : '';
+
+    if (tipoCand.includes('profissional') || /\b(profissional|trabalho|empresa)\b/.test(low)) {
+      tipo = 'Profissional';
+    } else if (tipoCand.includes('pessoal') || /\b(pessoal|particular)\b/.test(low)) {
+      tipo = 'Pessoal';
+    } else if (tipoCand) {
+      tipo = titleCase(tipoCand);
+    }
+
+    if (tipo) {
+      const tipoHidden = document.getElementById('expense-tipo');
+      if (tipoHidden) {
+        tipoHidden.value = tipo;
+        tipoHidden.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (typeof window.selectExpenseTipo === 'function') {
+        window.selectExpenseTipo(tipo);
+      }
+    }
+
+    // 3. Categoria
+    let categoria = null;
+    const catMatch = low.match(/(?:categoria(?:\s+de\s+gasto)?|como\s+(?:categoria\s+)?|na\s+categoria\s+)(?:e\s+|eh\s+)?([a-z0-9 ]+?)(?=$|,|\.|;|\s+(?:e\s+tipo|tipo|no|na|em|com|gastei|paguei))/i);
+    const catCand = catMatch ? catMatch[1].trim() : '';
+    const catSelect = document.getElementById('expense-categoria');
+
+    if (catSelect) {
+      if (catCand) {
+        for (const opt of catSelect.options) {
+          const oNorm = norm(opt.textContent || opt.value);
+          if (oNorm && (catCand.includes(oNorm) || oNorm.includes(catCand))) {
+            catSelect.value = opt.value;
+            categoria = opt.value;
+            break;
+          }
+        }
+        if (!categoria) {
+          const novaCat = titleCase(catCand.replace(/^(de\s+gasto|gasto|a|o)\s+/i, '').trim());
+          if (novaCat && norm(novaCat) !== 'pessoal' && norm(novaCat) !== 'profissional') {
+            if (typeof window.addCategoryInternal === 'function') {
+              const res = window.addCategoryInternal(novaCat);
+              if (res && res.ok) categoria = res.name;
+            }
+            if (!categoria) {
+              const opt = document.createElement('option');
+              opt.value = novaCat;
+              opt.textContent = novaCat;
+              catSelect.appendChild(opt);
+              catSelect.value = novaCat;
+              categoria = novaCat;
+            }
+          }
+        }
+      } else {
+        for (const opt of catSelect.options) {
+          const oNorm = norm(opt.textContent || opt.value);
+          if (oNorm && oNorm !== 'todas' && new RegExp('\\b' + oNorm + '\\b').test(low)) {
+            catSelect.value = opt.value;
+            categoria = opt.value;
+            break;
+          }
+        }
+      }
+      catSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    // 4. Estabelecimento (sem deixar "$" ou "reais" entrar no nome)
+    let lugar = '';
+    const placeMatch = text.match(/(?:no|na|em|do|da|pelo|pela)\s+([a-zA-Z0-9À-ÿ&.\- ]+?)(?=\s*(?:,|;|\.|cadastrei|como\s+(?:categoria|tipo)|categoria|tipo\s+de\s+gasto|e\s+tipo|\d+\s*(?:reais|real|r\$))|$)/i);
+    if (placeMatch && placeMatch[1]) {
+      lugar = placeMatch[1].trim();
+    } else {
+      lugar = text
+        .replace(/\b(eu\s+gastei|gastei|paguei|comprei|cadastrei|como|categoria|de\s+gasto|tipo|e\s+tipo|reais|real|r\$|\$)\b/gi, ' ')
+        .replace(/\b(pessoal|profissional)\b/gi, ' ')
+        .replace(/\d+(?:[.,]\d{1,2})?/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    if (categoria) {
+      lugar = lugar.replace(new RegExp('\\b' + categoria.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'), '').trim();
+    }
+    if (tipo) {
+      lugar = lugar.replace(new RegExp('\\b' + tipo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'), '').trim();
+    }
+    lugar = lugar.replace(/[$]+/g, '').replace(/\s{2,}/g, ' ').trim();
+
+    const estInput = document.getElementById('expense-estabelecimento');
+    if (lugar && estInput) {
+      estInput.value = titleCase(lugar);
+      estInput.dispatchEvent(new Event('input', { bubbles: true }));
+      estInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    const origemEl = document.getElementById('expense-origem');
+    if (origemEl) origemEl.value = 'Voz';
+  }
+
+  function resetHoldState() {
+    holding = false;
+    const btn = document.getElementById('voice-btn');
+    const lbl = document.getElementById('voice-label');
+    const box = document.getElementById('voice-hold-box');
+    if (btn) btn.classList.remove('bg-red-600', 'hover:bg-red-700', 'recording-pulse');
+    if (lbl) lbl.textContent = 'Segure p/ Falar';
+    if (box) box.classList.add('hidden');
+  }
+
+  window.fcHoldStart = function (e) {
+    if (e) e.preventDefault();
+    if (holding) return;
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const box = document.getElementById('voice-hold-box');
+    const tx = document.getElementById('voice-hold-transcript');
+    const btn = document.getElementById('voice-btn');
+    const lbl = document.getElementById('voice-label');
+
+    if (box) box.classList.remove('hidden');
+    if (tx) tx.textContent = 'Segurando... fale agora com calma.';
+    if (btn) btn.classList.add('bg-red-600', 'hover:bg-red-700', 'recording-pulse');
+    if (lbl) lbl.textContent = 'Solte p/ Preencher';
+
+    if (!SR) {
+      const typed = prompt('Dite pelo teclado ou digite a frase (ex.: "Eu gastei 50 reais no Supermercado Queiroz, cadastrei como alimentacao e tipo de gasto pessoal"):');
+      if (typed && typed.trim()) {
+        if (tx) tx.textContent = '"' + typed.trim() + '"';
+        applyParsedSpeech(typed.trim());
+      }
+      resetHoldState();
+      return;
+    }
+
+    transcript = '';
+    processed = false;
+    holding = true;
+
+    const r = new SR();
+    r.lang = 'pt-BR';
+    r.continuous = true;
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+    rec = r;
+
+    r.onresult = (ev) => {
+      let full = '';
+      for (let i = 0; i < ev.results.length; i++) {
+        full += ev.results[i][0].transcript + ' ';
+      }
+      transcript = full.trim();
+      if (tx && transcript) tx.textContent = '"' + transcript + '"';
+    };
+
+    r.onend = () => {
+      if (!processed && transcript) {
+        processed = true;
+        applyParsedSpeech(transcript);
+      }
+      resetHoldState();
+    };
+
+    try {
+      r.start();
+    } catch {
+      resetHoldState();
+    }
+  };
+
+  window.fcHoldStop = function (e) {
+    if (!holding && !rec) return;
+    if (e) e.preventDefault();
+    holding = false;
+
+    if (releaseTimer) clearTimeout(releaseTimer);
+    const currentRec = rec;
+    rec = null;
+    if (currentRec) {
+      try { currentRec.stop(); } catch {}
+    }
+
+    releaseTimer = setTimeout(() => {
+      if (!processed && transcript) {
+        processed = true;
+        applyParsedSpeech(transcript);
+      }
+      resetHoldState();
+    }, 260);
+  };
+})();
+</script>
 </body>
 </html>
