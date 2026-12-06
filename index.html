@@ -18,6 +18,7 @@
   <!-- jsPDF & AutoTable para geracao de PDF nativo -->
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -565,15 +566,23 @@
                 <i data-lucide="scan-line" class="w-5 h-5 text-emerald-600"></i>
                 Scanner Inteligente de Nota Fiscal
               </h2>
-              <p class="text-xs text-slate-500 mt-0.5">Fotografe ou envie uma imagem de cupom/nota fiscal para preencher e salvar rapidamente.</p>
+              <p class="text-xs text-slate-500 mt-0.5">Fotografe ou envie uma imagem de cupom/nota fiscal para ler o texto e preencher os campos.</p>
             </div>
             <div class="flex items-center gap-2">
+              <button type="button" onclick="clearReceiptScanner(true)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Limpar</span>
+              </button>
               <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-sm">
                 <i data-lucide="camera" class="w-4 h-4"></i>
                 <span>Fotografar / Enviar Foto</span>
                 <input type="file" id="receipt-file-input" accept="image/*" capture="environment" onchange="handleReceiptUpload(event)" class="hidden" />
               </label>
             </div>
+          </div>
+          <div id="ocr-status-banner" class="hidden mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex items-center justify-between gap-2">
+            <span id="ocr-status-text">Lendo texto da nota fiscal...</span>
+            <span id="ocr-status-pct" class="text-[11px] font-bold text-emerald-700">0%</span>
           </div>
 
           <div class="mb-5">
@@ -1279,6 +1288,7 @@
       });
 
       if (view === 'categorias_tipos') renderCategoriesAndTypesView();
+      if (view === 'scanner') clearReceiptScanner(false);
       if (view === 'dashboard') updateCharts();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       lucide.createIcons();
@@ -2427,7 +2437,100 @@
       showToast('Audio contextualizado interpretado! Confira e salve.', 'success');
     }
 
+    function clearReceiptScanner(showMsg = false) {
+      const fileInput = document.getElementById('receipt-file-input');
+      if (fileInput) fileInput.value = '';
+
+      const img = document.getElementById('receipt-preview-img');
+      if (img) {
+        img.removeAttribute('src');
+        img.src = '';
+        img.classList.add('hidden');
+      }
+
+      const placeholder = document.getElementById('receipt-placeholder');
+      if (placeholder) placeholder.classList.remove('hidden');
+
+      const banner = document.getElementById('ocr-status-banner');
+      if (banner) banner.classList.add('hidden');
+
+      document.getElementById('scan-estabelecimento').value = '';
+      document.getElementById('scan-valor').value = '';
+      document.getElementById('scan-data').value = todayISO();
+      document.getElementById('scan-observacao').value = '';
+
+      if (showMsg) showToast('Scanner limpo para nova nota.', 'info');
+    }
+
+    function setOcrBanner(visible, text = '', pct = null) {
+      const banner = document.getElementById('ocr-status-banner');
+      const txtEl = document.getElementById('ocr-status-text');
+      const pctEl = document.getElementById('ocr-status-pct');
+      if (!banner) return;
+      banner.classList.toggle('hidden', !visible);
+      if (txtEl && text) txtEl.textContent = text;
+      if (pctEl) pctEl.textContent = pct !== null ? `${pct}%` : '';
+    }
+
+    function parseReceiptOcrText(rawOcrText) {
+      const cleanLines = String(rawOcrText || '')
+        .split(/\r?\n/)
+        .map(l => l.replace(/[^a-zA-Z0-9À-ÿ$.,:\-/ ]/g, ' ').replace(/\s+/g, ' ').trim())
+        .filter(l => l.length >= 2);
+
+      const ignoreLineRe = /^(cupom\s*fiscal|nfc-?e|nf-?e|danfe|documento\s*auxiliar|cnpj|cpf|ie|inscricao|endereco|rua|av\.?|avenida|credito\s*a?\s*vista|debito|mastercard|visa|elo|stone|cielo|rede|pagseguro|pix|total|subtotal|troco|data|hora|via\s*do\s*cliente|aprovado|aut)/i;
+
+      let estabelecimento = '';
+      for (const line of cleanLines) {
+        if (ignoreLineRe.test(line)) continue;
+        // Ignora linhas majoritariamente numericas ou de data/hora
+        const letters = (line.match(/[a-zA-ZÀ-ÿ]/g) || []).length;
+        if (letters >= 3 && !/^\d{2}[/:]\d{2}/.test(line)) {
+          estabelecimento = line.slice(0, 60);
+          break;
+        }
+      }
+
+      // Procura valor monetario na nota (prioriza linhas com R$ ou TOTAL)
+      let valorEncontrado = null;
+      const allText = cleanLines.join(' ');
+      const totalLine = cleanLines.find(l => /\b(total|valor\s*pago|r\$)\b/i.test(l)) || allText;
+      const moneyMatches = [...totalLine.matchAll(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+[.,]\d{2})/gi)];
+      if (moneyMatches.length) {
+        const lastMatch = moneyMatches[moneyMatches.length - 1][1];
+        const parsed = parseFloat(lastMatch.replace(/\./g, '').replace(',', '.'));
+        if (!isNaN(parsed) && parsed > 0) valorEncontrado = parsed;
+      } else {
+        const anyMoney = [...allText.matchAll(/(\d{1,3}(?:\.\d{3})*,\d{2}|\d+[.,]\d{2})/g)];
+        if (anyMoney.length) {
+          const parsed = parseFloat(anyMoney[anyMoney.length - 1][1].replace(/\./g, '').replace(',', '.'));
+          if (!isNaN(parsed) && parsed > 0) valorEncontrado = parsed;
+        }
+      }
+
+      // Procura data dd/mm/aaaa ou dd/mm/aa
+      let dataIso = todayISO();
+      const dateMatch = allText.match(/\b(\d{2})[\-/](\d{2})[\-/](\d{2,4})\b/);
+      if (dateMatch) {
+        const dd = dateMatch[1];
+        const mm = dateMatch[2];
+        let yyyy = dateMatch[3];
+        if (yyyy.length === 2) yyyy = '20' + yyyy;
+        if (Number(mm) >= 1 && Number(mm) <= 12 && Number(dd) >= 1 && Number(dd) <= 31) {
+          dataIso = `${yyyy}-${mm}-${dd}`;
+        }
+      }
+
+      return {
+        estabelecimento,
+        valor: valorEncontrado,
+        data: dataIso,
+        resumo: cleanLines.slice(0, 4).join(' | ').slice(0, 140)
+      };
+    }
+
     function loadSampleReceipt(idx) {
+      clearReceiptScanner(false);
       const sample = SAMPLE_RECEIPTS[idx];
       if (!sample) return;
 
@@ -2449,17 +2552,64 @@
       const file = event.target.files?.[0];
       if (!file) return;
 
+      // Limpa qualquer dado anterior antes de processar a nova foto
+      const img = document.getElementById('receipt-preview-img');
+      img.removeAttribute('src');
+      img.src = '';
+      img.classList.add('hidden');
+      document.getElementById('receipt-placeholder').classList.remove('hidden');
+      document.getElementById('scan-estabelecimento').value = '';
+      document.getElementById('scan-valor').value = '';
+      document.getElementById('scan-data').value = todayISO();
+      document.getElementById('scan-observacao').value = '';
+
       const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = document.getElementById('receipt-preview-img');
-        img.src = e.target.result;
+      reader.onload = async (e) => {
+        const dataUrl = e.target.result;
+        img.src = dataUrl;
         img.classList.remove('hidden');
         document.getElementById('receipt-placeholder').classList.add('hidden');
-        document.getElementById('scan-data').value = todayISO();
-        if (!document.getElementById('scan-estabelecimento').value) {
-          document.getElementById('scan-estabelecimento').value = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ');
+
+        if (!window.Tesseract || typeof window.Tesseract.recognize !== 'function') {
+          setOcrBanner(true, 'Leitor OCR indisponivel no momento. Digite o estabelecimento e o valor da nota.', null);
+          showToast('Digite o nome do estabelecimento impresso na nota.', 'info');
+          return;
         }
-        showToast('Imagem anexada! Revise os dados antes de salvar.', 'info');
+
+        setOcrBanner(true, 'Lendo texto da nota fiscal...', 10);
+        try {
+          const result = await window.Tesseract.recognize(dataUrl, 'por', {
+            logger: (m) => {
+              if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+                const pct = Math.min(99, Math.max(10, Math.round(m.progress * 100)));
+                setOcrBanner(true, 'Extraindo informacoes da nota...', pct);
+              }
+            }
+          });
+
+          const parsed = parseReceiptOcrText(result?.data?.text || '');
+          if (parsed.estabelecimento) {
+            document.getElementById('scan-estabelecimento').value = parsed.estabelecimento;
+          }
+          if (parsed.valor !== null && parsed.valor > 0) {
+            document.getElementById('scan-valor').value = parsed.valor.toFixed(2);
+          }
+          if (parsed.data) {
+            document.getElementById('scan-data').value = parsed.data;
+          }
+          if (parsed.resumo) {
+            document.getElementById('scan-observacao').value = parsed.resumo;
+          }
+
+          setOcrBanner(true, 'Leitura concluida. Confira os campos extraidos antes de salvar.', 100);
+          showToast('Texto da nota fiscal lido! Confira os campos.', 'success');
+        } catch {
+          setOcrBanner(true, 'Nao foi possivel ler o texto automaticamente. Preencha o estabelecimento e o valor.', null);
+          showToast('Confira e preencha o estabelecimento manualmente.', 'info');
+        } finally {
+          // Reseta o input de arquivo para permitir escolher a mesma ou outra foto depois
+          if (event.target) event.target.value = '';
+        }
       };
       reader.readAsDataURL(file);
     }
@@ -2498,6 +2648,7 @@
         }
 
         document.getElementById('scanner-extract-form').reset();
+        clearReceiptScanner(false);
         renderAll();
         showToast('Gasto da nota fiscal salvo!', 'success');
         navigateTo('historico');
