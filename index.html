@@ -955,7 +955,7 @@
       toast.className = `toast-item flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold ${styles[type] || styles.info}`;
       toast.innerHTML = `<i data-lucide="${iconMap[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span class="flex-1">${escapeHtml(message)}</span>`;
       container.appendChild(toast);
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
 
       setTimeout(() => {
         toast.style.opacity = '0';
@@ -1077,7 +1077,7 @@
       const isPwd = input.type === 'password';
       input.type = isPwd ? 'text' : 'password';
       icon.setAttribute('data-lucide', isPwd ? 'eye-off' : 'eye');
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
     }
 
     function showAuthError(msg) {
@@ -1197,12 +1197,14 @@
 
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
     }
 
     function launchApp() {
-      document.getElementById('auth-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
+      const authEl = document.getElementById('auth-screen');
+      const shellEl = document.getElementById('app-shell');
+      if (authEl) authEl.classList.add('hidden');
+      if (shellEl) shellEl.classList.remove('hidden');
 
       const badge = document.getElementById('connection-badge');
       const userLabel = document.getElementById('user-session-label');
@@ -1219,7 +1221,7 @@
 
       populateSelects();
       navigateTo(state.activeView || 'dashboard');
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
     }
 
     async function apiFetch(path, options = {}) {
@@ -1289,7 +1291,7 @@
       if (view === 'categorias_tipos') renderCategoriesAndTypesView();
       if (view === 'dashboard') updateCharts();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
     }
 
     function setPeriodFilter(period) {
@@ -1466,7 +1468,7 @@
     function openCustomTypeModal() {
       document.getElementById('new-custom-type-input').value = '';
       document.getElementById('custom-type-modal').classList.remove('hidden');
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
       setTimeout(() => document.getElementById('new-custom-type-input').focus(), 50);
     }
 
@@ -1533,7 +1535,7 @@
       renderRecentList(filtered.slice(0, 5));
       renderHistory(filtered);
       updateCharts(filtered);
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
     }
 
     function renderKPIs(list) {
@@ -1888,7 +1890,7 @@
         `;
       }).join('');
 
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
     }
 
     function addCategoryInternal(rawName, color = state.selectedColor) {
@@ -2028,7 +2030,7 @@
 
       renderExpenseTipoTags();
       modal.classList.remove('hidden');
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
       setTimeout(() => document.getElementById('expense-estabelecimento').focus(), 60);
     }
 
@@ -2355,9 +2357,9 @@
         }
       }
       if (!matchedTipo) {
-        if (/ (profissional|trabalho|empresa|corporativo|firma) /.test(normFull)) {
+        if (/(profissional|trabalho|empresa|corporativo|firma)/.test(normFull)) {
           matchedTipo = 'Profissional';
-        } else if (/ (pessoal|particular|meu) /.test(normFull)) {
+        } else if (/(pessoal|particular|meu)/.test(normFull)) {
           matchedTipo = 'Pessoal';
         } else {
           for (const t of allTypes) {
@@ -2418,8 +2420,8 @@
         placeText = placeMatch[1].trim();
       } else {
         placeText = originalText
-          .replace(/ (eu\s+gastei|gastei|paguei|comprei|cadastrei|como|categoria|de\s+gasto|tipo|e\s+tipo|reais|real|r\$|\$) /gi, ' ')
-          .replace(/ (pessoal|profissional) /gi, ' ')
+          .replace(/(eu\s+gastei|gastei|paguei|comprei|cadastrei|como|categoria|de\s+gasto|tipo|e\s+tipo|reais|real|r\$|\$)/gi, ' ')
+          .replace(/(pessoal|profissional)/gi, ' ')
           .replace(/\d+(?:[.,]\d{1,2})?/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
@@ -2544,7 +2546,7 @@
       document.getElementById('export-fallback-box').classList.add('hidden');
       updateExportPreviewCount();
       document.getElementById('export-modal').classList.remove('hidden');
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
     }
 
     function closeExportModal() {
@@ -2741,7 +2743,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadPreferences();
       setPeriodFilter('all');
-      lucide.createIcons();
+      (window.lucide && typeof window.lucide.createIcons === "function") && window.lucide.createIcons();
 
       try {
         const isDemoSaved = localStorage.getItem(STORAGE_KEYS.DEMO_MODE) === '1';
