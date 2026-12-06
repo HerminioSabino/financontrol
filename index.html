@@ -482,14 +482,31 @@
   <!-- ==================== MODAL NOVO / EDITAR GASTO ==================== -->
   <div id="expense-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="modal-sheet bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-100 max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-        <div>
-          <h2 id="expense-modal-title" class="text-base font-bold text-slate-900">Novo Gasto</h2>
-          <p class="text-xs text-slate-500">Preencha os dados do lançamento</p>
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h2 id="expense-modal-title" class="text-base font-bold text-slate-900 truncate">Novo Gasto</h2>
+          <p class="text-xs text-slate-500 truncate">Preencha manualmente ou fale o gasto</p>
         </div>
-        <button type="button" onclick="closeExpenseModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="voice-btn" onclick="toggleVoiceDictation()" title="Comando de voz (pt-BR)"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 shadow-xs flex items-center gap-1.5 whitespace-nowrap transition">
+            <i id="voice-icon" data-lucide="mic" class="w-3.5 h-3.5"></i>
+            <span id="voice-label">Ditar Voz</span>
+          </button>
+          <button type="button" onclick="closeExpenseModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="voice-feedback-box" class="hidden mx-5 mt-3 p-3 rounded-xl bg-slate-900 text-white text-xs space-y-1 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold text-emerald-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> Ouvindo comando de voz...
+          </span>
+          <span class="text-[10px] text-slate-400 hidden sm:inline">Ex.: "Gastei 50 reais no Supermercado Queiroz, categoria alimentacao, tipo pessoal"</span>
+        </div>
+        <p id="voice-transcript" class="text-slate-200 italic">Fale agora...</p>
       </div>
 
       <form id="expense-form" onsubmit="handleSaveExpense(event)" class="p-5 overflow-y-auto custom-scrollbar space-y-4 flex-1">
